@@ -1,0 +1,9 @@
+{
+  "name": "rumisito",
+  "private": true,
+  "type": "module",
+  "description": "Tile rummy P2P for 2-4 players. No ads, no sign-up, nothing else.",
+  "scripts": {
+    "dev": "python3 -m http.server 8090 --directory static"
+  }
+}

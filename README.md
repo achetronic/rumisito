@@ -1,2 +1,43 @@
-# rumisito
+# Rumisito
+
 Tile rummy P2P for 2-4 players. No ads, no sign-up, nothing else.
+
+## Commands
+
+Run `make help` to list the available targets.
+
+## Run locally
+
+```bash
+make serve
+```
+
+Open `http://localhost:8090` and play.
+
+## How players connect without an account
+
+- One player creates a room. The room name is a random code by default; share it with the others. The rest pick Join and type it.
+- The browsers try to talk to each other directly. If they cannot reach each other (mobile networks, firewalls, client isolation), the game switches to public MQTT brokers as a relay.
+- Every relayed message is encrypted and authenticated (AES-GCM) with a key derived from the room name; the broker only sees a hash of the room.
+- The player who created the room keeps the game state and decides what is valid. Everyone else sends moves and gets the updated board.
+- No accounts, no database. Name, avatar emoji and language stay in this browser.
+
+Everyone needs internet access. Nothing to install.
+
+## Privacy and telemetry
+
+No telemetry or analytics today. If added later, it will only count how many people use the app, with no game data or profiles.
+
+## Tests
+
+```bash
+make test
+```
+
+## Publishing
+
+`.github/workflows/pages.yml` deploys `static/` to GitHub Pages on each push to `main`.
+
+---
+
+From Canary Islands 🇮🇨 with love ❤️
