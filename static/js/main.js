@@ -11,8 +11,10 @@ const state = {
   name: storedName(),
   room: '',
   timer: '',
-  statusKey: 'app.tagline',
+  statusKey: 'conn.offline',
+  connKind: 'idle',
   isHost: false,
+  showSummary: false,
   snap: null,
   working: { sets: [], rack: [] },
   originalTableIds: new Set(),
@@ -23,8 +25,9 @@ const state = {
 
 const session = new RoomSession({
   onState: adoptState,
-  onConn: (key) => {
+  onConn: (key, kind) => {
     state.statusKey = key;
+    state.connKind = kind || 'ok';
     view.render(state);
   },
   onToast: (key) => {
@@ -48,17 +51,13 @@ function adoptState(snap) {
       rack: snap.rack.slice(),
     };
     state.selection.clear();
-    state.message = snap.ended ? endedMessage(snap) : '';
+    state.message = '';
+    state.showSummary = Boolean(snap.ended);
     if (session.offline && (!previous || previous.you !== snap.you || !previous.started)) {
       state.curtain = t('game.curtain', { name: snap.players[snap.you].name });
     }
   }
   view.render(state);
-}
-
-function endedMessage(snap) {
-  const game = snap.lastGame;
-  return t('msg.ended', { name: snap.players[game.winner].name, scores: game.scores.join(' / ') });
 }
 
 function myTurn() {
@@ -119,7 +118,12 @@ const handlers = {
     session.startGame();
   },
   onAgain() {
+    state.showSummary = false;
     session.startGame();
+  },
+  onCloseSummary() {
+    state.showSummary = false;
+    view.render(state);
   },
   onTile(tile) {
     if (!myTurn()) return;

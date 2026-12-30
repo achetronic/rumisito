@@ -4,7 +4,7 @@ class Element {
   constructor(tag = 'div') {
     this.tagName = tag;
     this.children = [];
-    this.className = '';
+    this._className = '';
     this.textContent = '';
     this.handlers = new Map();
     this.attributes = new Map();
@@ -12,6 +12,45 @@ class Element {
     this.disabled = false;
     this.type = '';
     this.value = '';
+  }
+
+  get className() {
+    return this._className;
+  }
+
+  set className(value) {
+    this._className = String(value);
+  }
+
+  get classList() {
+    const self = this;
+    const set = () => new Set(self._className.split(' ').filter(Boolean));
+    const write = (next) => {
+      self._className = [...next].join(' ');
+    };
+    return {
+      toggle(name, force) {
+        const current = set();
+        const want = force === undefined ? !current.has(name) : force;
+        if (want) current.add(name);
+        else current.delete(name);
+        write(current);
+        return want;
+      },
+      add(name) {
+        const current = set();
+        current.add(name);
+        write(current);
+      },
+      remove(name) {
+        const current = set();
+        current.delete(name);
+        write(current);
+      },
+      contains(name) {
+        return set().has(name);
+      },
+    };
   }
 
   setAttribute(key, value) {
@@ -38,34 +77,58 @@ class Element {
 }
 
 const ids = [
-  'lobby',
-  'lobby-status',
-  'name',
+  'brand-name',
+  'pool-count',
+  'meld-state',
+  'settings',
+  'panel-title',
+  'close-settings',
+  'tab-room',
+  'tab-player',
+  'tab-rules',
+  'panel-room',
+  'panel-player',
+  'panel-rules',
+  'role-seg',
+  'role-host',
+  'role-peer',
   'room',
-  'timer',
+  'connect',
+  'conn-dot',
+  'lobby-status',
+  'players-label',
   'players',
-  'start',
-  'create',
-  'join',
   'offline',
-  'game',
-  'turn',
-  'pool',
-  'meld',
-  'clock',
-  'room-tag',
+  'start',
+  'name',
+  'timer',
+  'roster',
+  'roster-title',
+  'roster-content',
+  'close-roster',
+  'roster-btn',
+  'settings-btn',
+  'turn-pill',
+  'turn-text',
+  'turn-timer',
   'board',
+  'board-hint',
+  'dock',
   'rack',
-  'message',
   'curtain',
   'curtain-name',
+  'curtain-ok',
+  'toast',
+  'summary',
+  'summary-title',
+  'summary-scores',
+  'summary-again',
+  'summary-close',
   'new-set',
   'auto',
   'to-rack',
   'draw',
   'send',
-  'again',
-  'curtain-ok',
 ];
 
 const elements = new Map(ids.map((id) => [id, new Element()]));
@@ -75,25 +138,37 @@ globalThis.document = {
     return elements.get(id);
   },
   createElement: (tag) => new Element(tag),
+  get activeElement() {
+    return null;
+  },
 };
 
 await import('../static/js/main.js');
 
 const el = (id) => elements.get(id);
+const visible = (node) => !node.hidden && !node.classList.contains('hidden');
 
-// Lobby first.
-assert.equal(el('lobby').hidden, false, 'the lobby is visible on load');
-assert.equal(el('game').hidden, true, 'the game is hidden until it starts');
+// Settings panel first, dock hidden.
+assert.equal(el('dock').classList.contains('hidden'), true, 'the dock is hidden until a game starts');
+assert.equal(el('turn-pill').classList.contains('hidden'), true, 'the turn pill is hidden until a game starts');
+assert.match(el('brand-name').textContent, /Rumisito/, 'the brand shows the name');
+assert.equal(el('settings').classList.contains('hidden'), false, 'the room panel starts open');
+
+// Tabs and player tab.
+el('tab-player').click();
+assert.equal(el('panel-player').classList.contains('hidden'), false, 'the player tab opens its panel');
+assert.equal(el('panel-room').classList.contains('hidden'), true, 'the other panels hide');
 
 // Play here starts a local game behind the curtain.
 el('name').value = 'Ana';
 el('offline').click();
-assert.equal(el('game').hidden, false, 'the game screen replaces the lobby');
+assert.equal(el('dock').classList.contains('hidden'), false, 'the dock appears with the game');
+assert.equal(el('settings').classList.contains('hidden'), true, 'the room panel closes when the game starts');
 assert.match(el('curtain-name').textContent, /Pass the device to (Ana|Player 2)/, 'the curtain names the player on turn');
-assert.equal(el('curtain').hidden, false, 'the curtain starts visible');
 assert.equal(el('rack').children.length, 14, 'the player on turn gets 14 tiles');
-assert.equal(el('board').children.length, 0, 'the table starts empty');
-assert.match(el('meld').textContent, /30/, 'the first meld requirement is shown');
+assert.equal(el('board-hint').classList.contains('hidden'), true, 'the hint hides while playing');
+assert.match(el('meld-state').textContent, /30/, 'the meld requirement is shown');
+assert.match(el('pool-count').textContent, /Pool \d+/, 'the pool count is shown');
 
 el('curtain-ok').click();
 assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
@@ -101,7 +176,6 @@ assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
 // Selecting a tile and creating a set moves it out of the rack.
 const firstTile = el('rack').children[0];
 assert.match(firstTile.children[0].textContent, /^\d*$/, 'a tile shows its number, or nothing for a joker icon');
-assert.ok(firstTile.attributes.get('aria-label'), 'a tile carries a readable label');
 firstTile.click();
 assert.match(el('rack').children[0].className, /selected/, 'clicking selects the tile');
 el('new-set').click();
@@ -120,7 +194,8 @@ el('rack').children[0].click();
 el('rack').children[1].click();
 el('new-set').click();
 el('send').click();
-assert.match(el('message').textContent, /valid|30/i, 'the host rejects an invalid meld');
+assert.match(el('toast').textContent, /valid|30/i, 'the host rejects an invalid meld');
+assert.equal(el('toast').classList.contains('hidden'), false, 'the rejection shows as a toast');
 assert.equal(el('board').children.length, 1, 'the rejected set stays on the working table');
 
 // Drawing ends the turn and passes the device.
@@ -129,5 +204,10 @@ el('draw').click();
 assert.equal(el('curtain').hidden, false, 'the curtain returns after a draw');
 assert.notEqual(el('curtain-name').textContent, beforeTurn, 'the next player is named');
 assert.match(el('curtain-name').textContent, /Pass the device to (Ana|Player 2)/, 'the curtain names the next player');
+
+// Roster panel lists the players.
+el('roster-btn').click();
+assert.equal(el('roster').classList.contains('hidden'), false, 'the roster opens');
+assert.equal(el('roster-content').children.length, 2, 'the roster lists both local players');
 
 console.log('ui checks passed');

@@ -19,58 +19,131 @@ function tileElement(tile, selected, onTile) {
 }
 
 export function createView(handlers) {
-  const lobby = document.getElementById('lobby');
-  const lobbyStatus = document.getElementById('lobby-status');
-  const nameInput = document.getElementById('name');
-  const roomInput = document.getElementById('room');
-  const timerInput = document.getElementById('timer');
-  const players = document.getElementById('players');
-  const startButton = document.getElementById('start');
-  const createButton = document.getElementById('create');
-  const joinButton = document.getElementById('join');
-  const offlineButton = document.getElementById('offline');
-  const game = document.getElementById('game');
-  const barTurn = document.getElementById('turn');
-  const barPool = document.getElementById('pool');
-  const barMeld = document.getElementById('meld');
-  const barClock = document.getElementById('clock');
-  const barRoom = document.getElementById('room-tag');
-  const board = document.getElementById('board');
-  const rack = document.getElementById('rack');
-  const message = document.getElementById('message');
-  const curtain = document.getElementById('curtain');
-  const curtainName = document.getElementById('curtain-name');
-  const curtainOk = document.getElementById('curtain-ok');
+  const $ = (id) => document.getElementById(id);
+  const brandName = $('brand-name');
+  const poolCount = $('pool-count');
+  const meldState = $('meld-state');
+  const settings = $('settings');
+  const panelTitle = $('panel-title');
+  const closeSettings = $('close-settings');
+  const TABS = [
+    ['room', $('tab-room'), $('panel-room')],
+    ['player', $('tab-player'), $('panel-player')],
+    ['rules', $('tab-rules'), $('panel-rules')],
+  ];
+  const roleSeg = $('role-seg');
+  const roomInput = $('room');
+  const connectButton = $('connect');
+  const connDot = $('conn-dot');
+  const lobbyStatus = $('lobby-status');
+  const playersLabel = $('players-label');
+  const players = $('players');
+  const offlineButton = $('offline');
+  const startButton = $('start');
+  const nameInput = $('name');
+  const timerInput = $('timer');
+  const roster = $('roster');
+  const rosterTitle = $('roster-title');
+  const rosterContent = $('roster-content');
+  const closeRoster = $('close-roster');
+  const rosterButton = $('roster-btn');
+  const settingsButton = $('settings-btn');
+  const turnPill = $('turn-pill');
+  const turnText = $('turn-text');
+  const turnTimer = $('turn-timer');
+  const board = $('board');
+  const boardHint = $('board-hint');
+  const dock = $('dock');
+  const rack = $('rack');
+  const curtain = $('curtain');
+  const curtainName = $('curtain-name');
+  const curtainOk = $('curtain-ok');
+  const toast = $('toast');
+  const summary = $('summary');
+  const summaryTitle = $('summary-title');
+  const summaryScores = $('summary-scores');
+  const summaryAgain = $('summary-again');
+  const summaryClose = $('summary-close');
   const buttons = {
-    newSet: document.getElementById('new-set'),
-    auto: document.getElementById('auto'),
-    toRack: document.getElementById('to-rack'),
-    draw: document.getElementById('draw'),
-    send: document.getElementById('send'),
-    again: document.getElementById('again'),
+    newSet: $('new-set'),
+    auto: $('auto'),
+    toRack: $('to-rack'),
+    draw: $('draw'),
+    send: $('send'),
   };
 
-  createButton.textContent = t('lobby.create');
-  joinButton.textContent = t('lobby.join');
-  offlineButton.textContent = t('lobby.offline');
-  startButton.textContent = t('lobby.start');
-  nameInput.placeholder = t('lobby.name');
-  roomInput.placeholder = t('lobby.room');
-  timerInput.placeholder = t('lobby.timer');
-  buttons.newSet.textContent = t('game.newSet');
-  buttons.auto.textContent = t('game.auto');
-  buttons.toRack.textContent = t('game.backToRack');
-  buttons.draw.textContent = t('game.draw');
-  buttons.send.textContent = t('game.send');
-  buttons.again.textContent = t('game.again');
-  curtainOk.textContent = t('game.ready');
+  const ROLE_BUTTONS = [
+    ['host', $('role-host')],
+    ['peer', $('role-peer')],
+  ];
+  let role = 'host';
+  let tab = 'room';
+  let settingsOpen = true;
+  let rosterOpen = false;
+  let toastTimer = null;
 
-  createButton.addEventListener('click', () =>
-    handlers.onCreate({ name: nameInput.value.trim(), room: roomInput.value.trim(), timer: timerInput.value.trim() }),
-  );
-  joinButton.addEventListener('click', () =>
-    handlers.onJoin({ name: nameInput.value.trim(), room: roomInput.value.trim() }),
-  );
+  brandName.textContent = t('app.name');
+  panelTitle.textContent = t('panel.title');
+  rosterTitle.textContent = t('roster.title');
+  roomInput.placeholder = t('room.code');
+  connectButton.textContent = t('room.connect');
+  offlineButton.textContent = t('room.offline');
+  startButton.textContent = t('room.start');
+  playersLabel.textContent = t('room.players');
+  nameInput.placeholder = t('player.name');
+  timerInput.placeholder = t('rules.timer');
+  buttons.newSet.textContent = t('dock.newSet');
+  buttons.auto.textContent = t('dock.auto');
+  buttons.toRack.textContent = t('dock.toRack');
+  buttons.draw.textContent = t('dock.draw');
+  buttons.send.textContent = t('dock.send');
+  curtainOk.textContent = t('game.ready');
+  summaryAgain.textContent = t('summary.again');
+  summaryClose.textContent = t('summary.close');
+  boardHint.textContent = t('board.hint');
+  settingsButton.setAttribute('title', t('hud.settings'));
+  rosterButton.setAttribute('title', t('hud.roster'));
+  for (const [name, button] of TABS) button.textContent = t(`tabs.${name}`);
+  for (const [name, button] of ROLE_BUTTONS) {
+    button.textContent = t(`room.${name}`);
+    button.addEventListener('click', () => {
+      role = name;
+      renderRole();
+    });
+  }
+  for (const [name, button] of TABS) {
+    button.addEventListener('click', () => {
+      tab = name;
+      renderTabs();
+    });
+  }
+  settingsButton.addEventListener('click', () => {
+    settingsOpen = !settingsOpen;
+    rosterOpen = false;
+    renderPanels();
+  });
+  closeSettings.addEventListener('click', () => {
+    settingsOpen = false;
+    renderPanels();
+  });
+  rosterButton.addEventListener('click', () => {
+    rosterOpen = !rosterOpen;
+    settingsOpen = false;
+    renderPanels();
+  });
+  closeRoster.addEventListener('click', () => {
+    rosterOpen = false;
+    renderPanels();
+  });
+  connectButton.addEventListener('click', () => {
+    const payload = {
+      name: nameInput.value.trim(),
+      room: roomInput.value.trim(),
+      timer: timerInput.value.trim(),
+    };
+    if (role === 'host') handlers.onCreate(payload);
+    else handlers.onJoin(payload);
+  });
   offlineButton.addEventListener('click', () => handlers.onOffline({ name: nameInput.value.trim() }));
   startButton.addEventListener('click', () => handlers.onStart());
   buttons.newSet.addEventListener('click', () => handlers.onNewSet());
@@ -78,89 +151,181 @@ export function createView(handlers) {
   buttons.toRack.addEventListener('click', () => handlers.onToRack());
   buttons.draw.addEventListener('click', () => handlers.onDraw());
   buttons.send.addEventListener('click', () => handlers.onSend());
-  buttons.again.addEventListener('click', () => handlers.onAgain());
   curtainOk.addEventListener('click', () => handlers.onCurtainOk());
+  summaryAgain.addEventListener('click', () => handlers.onAgain());
+  summaryClose.addEventListener('click', () => handlers.onCloseSummary());
 
-  function setInputs(state) {
-    nameInput.value = state.name;
-    roomInput.value = state.room;
-    timerInput.value = state.timer;
+  function renderRole() {
+    for (const [name, button] of ROLE_BUTTONS) button.className = `seg${name === role ? ' active' : ''}`;
+  }
+
+  function renderTabs() {
+    for (const [name, button, panel] of TABS) {
+      button.className = `tab${name === tab ? ' active' : ''}`;
+      panel.classList.toggle('hidden', name !== tab);
+    }
+  }
+
+  function renderPanels() {
+    settings.classList.toggle('hidden', !settingsOpen);
+    roster.classList.toggle('hidden', !rosterOpen);
   }
 
   function clockText(snap) {
     if (!snap?.started || snap.ended || snap.turnTimerSeconds <= 0) return '';
     const left = Math.max(0, Math.ceil((snap.turnEndsAt - Date.now()) / 1000));
-    return t('game.clock', { n: left });
+    return `${left}s`;
   }
 
-  function renderLobby(state) {
-    lobby.hidden = false;
-    game.hidden = true;
+  function renderSummary(state) {
+    const snap = state.snap;
+    const show = Boolean(snap?.ended && state.showSummary);
+    summary.classList.toggle('hidden', !show);
+    if (!show) return;
+    const game = snap.lastGame;
+    summaryTitle.textContent = t('summary.title', { name: snap.players[game.winner].name });
+    summaryScores.replaceChildren(
+      ...snap.players.map((player, index) => {
+        const row = document.createElement('div');
+        row.className = `sum-row${index === game.winner ? ' winner' : ''}`;
+        const name = document.createElement('span');
+        name.className = 'sum-name';
+        name.textContent = player.name;
+        const score = document.createElement('span');
+        score.textContent = String(game.scores[index]);
+        row.appendChild(name);
+        row.appendChild(score);
+        return row;
+      }),
+    );
+    summaryAgain.classList.toggle('hidden', !state.isHost);
+    summaryClose.classList.toggle('hidden', state.isHost);
+  }
+
+  function renderRoster(state) {
+    const snap = state.snap;
+    const list = snap?.players ?? [];
+    rosterContent.replaceChildren(
+      ...list.map((player, index) => {
+        const item = document.createElement('div');
+        const isTurn = Boolean(snap?.started && !snap.ended && snap.turn === index);
+        item.className = `roster-item${isTurn ? ' turn' : ''}`;
+        const left = document.createElement('div');
+        left.className = 'roster-left';
+        const name = document.createElement('span');
+        name.className = 'roster-name';
+        name.textContent = player.name;
+        const score = document.createElement('span');
+        score.className = 'roster-score';
+        const points = snap?.round?.scores?.[index] ?? 0;
+        score.textContent = t('roster.points', { n: points });
+        left.appendChild(name);
+        left.appendChild(score);
+        const meta = document.createElement('span');
+        meta.className = 'roster-meta';
+        meta.textContent = snap?.started ? t('roster.tiles', { n: player.rackCount }) : '';
+        item.appendChild(left);
+        item.appendChild(meta);
+        return item;
+      }),
+    );
+  }
+
+  function render(state) {
+    const snap = state.snap;
+    const inGame = Boolean(snap?.started);
+    const yourTurn = Boolean(inGame && !snap.ended && snap.turn === snap.you && !state.curtain);
+
+    if (inGame) {
+      settingsOpen = false;
+    }
+
+    const playerCount = snap?.players?.length ?? 0;
     lobbyStatus.textContent = t(state.statusKey, { room: state.room });
+    connDot.className = `status-dot${state.connKind && state.connKind !== 'idle' ? ` ${state.connKind}` : ''}`;
     players.replaceChildren(
-      ...(state.snap?.players ?? []).map((player) => {
+      ...(snap?.players ?? []).map((player) => {
         const item = document.createElement('li');
         item.textContent = player.name;
         return item;
       }),
     );
-    const canStart = state.isHost && (state.snap?.players.length ?? 0) >= 2 && !state.snap?.started;
-    startButton.hidden = !state.isHost;
-    startButton.disabled = !canStart;
-    setInputs(state);
-  }
+    if (playerCount === 0) {
+      const item = document.createElement('li');
+      item.textContent = t('room.empty');
+      players.appendChild(item);
+    }
+    startButton.classList.toggle('hidden', !state.isHost);
+    startButton.disabled = !(state.isHost && playerCount >= 2 && !snap?.started);
+    roomInput.value = state.room;
+    timerInput.value = state.timer;
+    if (document.activeElement !== nameInput) nameInput.value = state.name;
 
-  function renderGame(state) {
-    const { snap, working, selection } = state;
-    lobby.hidden = true;
-    game.hidden = false;
+    renderRole();
+    renderTabs();
+    renderPanels();
+    renderRoster(state);
+    renderSummary(state);
 
-    const yourTurn = snap.started && !snap.ended && snap.turn === snap.you && !state.curtain;
-    barTurn.textContent = snap.ended
-      ? t('game.wins', { name: snap.players[snap.lastGame.winner].name })
-      : yourTurn
-        ? t('game.yourTurn')
-        : t('game.turnOf', { name: snap.players[snap.turn].name });
-    barPool.textContent = t('game.pool', { n: snap.poolCount });
-    barMeld.textContent = snap.players[snap.you].hasMeld ? t('game.meldDone') : t('game.meldNeeded');
-    barClock.textContent = clockText(snap);
-    barRoom.textContent = state.room ? t('game.room', { code: state.room }) : '';
+    turnPill.classList.toggle('hidden', !inGame || snap.ended);
+    if (inGame && !snap.ended) {
+      turnText.textContent = yourTurn ? t('turn.mine') : t('turn.other', { name: snap.players[snap.turn].name });
+      turnPill.classList.toggle('my-turn', yourTurn);
+      turnTimer.textContent = clockText(snap);
+      turnTimer.classList.toggle('low', Number.parseInt(clockText(snap), 10) <= 5);
+    }
 
+    poolCount.textContent = inGame ? t('dock.pool', { n: snap.poolCount }) : '';
+    meldState.textContent = inGame ? (snap.players[snap.you].hasMeld ? t('dock.open') : t('dock.need30')) : '';
+
+    boardHint.classList.toggle('hidden', inGame);
     board.replaceChildren();
-    working.sets.forEach((set, index) => {
-      const box = document.createElement('div');
-      const isDraft = set.tiles.every((tile) => !state.originalTableIds.has(tile.id));
-      box.className = `set${isDraft ? ' draft' : ''}`;
-      box.addEventListener('click', () => handlers.onSet(index));
-      for (const tile of set.tiles) box.appendChild(tileElement(tile, selection.has(tile.id), handlers.onTile));
-      board.appendChild(box);
-    });
+    if (inGame) {
+      state.working.sets.forEach((set, index) => {
+        const box = document.createElement('div');
+        const isDraft = set.tiles.every((tile) => !state.originalTableIds.has(tile.id));
+        box.className = `set${isDraft ? ' draft' : ''}`;
+        box.addEventListener('click', () => handlers.onSet(index));
+        for (const tile of set.tiles) box.appendChild(tileElement(tile, state.selection.has(tile.id), handlers.onTile));
+        board.appendChild(box);
+      });
+    } else {
+      board.appendChild(boardHint);
+    }
 
-    rack.replaceChildren(...working.rack.map((tile) => tileElement(tile, selection.has(tile.id), handlers.onTile)));
+    dock.classList.toggle('hidden', !inGame);
+    rack.replaceChildren(
+      ...(inGame ? state.working.rack : []).map((tile) => tileElement(tile, state.selection.has(tile.id), handlers.onTile)),
+    );
 
-    const hasSelection = selection.size > 0;
-    const rackSelected = working.rack.some((tile) => selection.has(tile.id));
+    const hasSelection = state.selection.size > 0;
+    const rackSelected = state.working.rack.some((tile) => state.selection.has(tile.id));
     const locked = !yourTurn;
     buttons.newSet.disabled = locked || !hasSelection;
-    buttons.auto.disabled = locked || (working.sets.length === 0 && !rackSelected);
+    buttons.auto.disabled = locked || (state.working.sets.length === 0 && !rackSelected);
     buttons.toRack.disabled = locked || !hasSelection;
     buttons.send.disabled = locked || !rackSelected;
     buttons.draw.disabled = locked;
-    buttons.again.hidden = !(snap.ended && state.isHost);
-    buttons.again.disabled = !(snap.ended && state.isHost);
 
-    message.textContent = state.message;
     curtain.hidden = !state.curtain;
     curtainName.textContent = state.curtain;
-  }
 
-  function render(state) {
-    if (state.snap?.started) renderGame(state);
-    else renderLobby(state);
+    if (state.message) {
+      toast.textContent = state.message;
+      toast.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.add('hidden'), 4000);
+    } else {
+      toast.classList.add('hidden');
+    }
   }
 
   function tick(state) {
-    barClock.textContent = clockText(state.snap);
+    const snap = state.snap;
+    if (!snap?.started || snap.ended) return;
+    const text = clockText(snap);
+    turnTimer.textContent = text;
+    turnTimer.classList.toggle('low', Number.parseInt(text, 10) <= 5);
   }
 
   return { render, tick };

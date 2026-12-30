@@ -5,57 +5,111 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <meta name="description" content="Tile rummy P2P for 2-4 players. No ads, no sign-up, nothing else." />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0d1418" />
+  <meta name="theme-color" content="#0a1d15" />
   <title>Rumisito</title>
   <link rel="stylesheet" href="styles.css" />
 </head>
 <body>
-  <main id="app">
-    <section id="lobby">
-      <h1>Rumisito</h1>
-      <p id="lobby-status">Tile rummy for 2-4 players. No accounts, no ads.</p>
-      <input id="name" placeholder="Your name" autocomplete="off" maxlength="24" />
-      <input id="room" placeholder="Room code" autocomplete="off" maxlength="40" />
-      <input id="timer" placeholder="Turn timer in seconds (60, 0 off)" inputmode="numeric" />
-      <nav id="lobby-actions">
-        <button id="create" class="primary">Create room</button>
-        <button id="join" class="ghost">Join room</button>
-        <button id="offline" class="ghost">Play here</button>
-      </nav>
-      <ul id="players"></ul>
-      <button id="start" class="primary" hidden>Start game</button>
+  <header id="hud">
+    <span class="brand">
+      <span class="brand-mark">13</span>
+      <span class="brand-name" id="brand-name">Rumisito</span>
+    </span>
+    <div class="hud-center">
+      <span id="pool-count" class="chip"></span>
+      <span id="meld-state" class="chip"></span>
+    </div>
+    <div class="hud-right">
+      <button id="roster-btn" type="button" class="icon-btn" title="Players" aria-label="Players">▤</button>
+      <button id="settings-btn" type="button" class="icon-btn" title="Room" aria-label="Room">⚙</button>
+    </div>
+  </header>
+
+  <aside id="settings" class="panel drawer" aria-label="Room">
+    <div class="panel-head">
+      <strong id="panel-title">Room</strong>
+      <button id="close-settings" type="button" class="icon-close" aria-label="Close">✕</button>
+    </div>
+
+    <div class="tabs" role="tablist">
+      <button type="button" id="tab-room" class="tab active">Room</button>
+      <button type="button" id="tab-player" class="tab">You</button>
+      <button type="button" id="tab-rules" class="tab">Rules</button>
+    </div>
+
+    <section class="tab-panel" id="panel-room">
+      <div class="segmented" id="role-seg">
+        <button type="button" id="role-host" class="seg active">Create room</button>
+        <button type="button" id="role-peer" class="seg">Join</button>
+      </div>
+      <input id="room" class="full-input" placeholder="Room code" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" />
+      <button id="connect" type="button" class="primary full">Connect</button>
+      <div class="conn-status">
+        <span id="conn-dot" class="status-dot"></span>
+        <span id="lobby-status">Offline</span>
+      </div>
+      <div class="panel-section">
+        <span class="field-label" id="players-label">In the room</span>
+        <ul id="players"></ul>
+      </div>
+      <button id="offline" type="button" class="ghost full">Play here</button>
+      <button id="start" type="button" class="full" hidden disabled>Deal tiles</button>
     </section>
 
-    <section id="game" hidden>
-      <header id="bar">
-        <span id="turn"></span>
-        <span id="pool"></span>
-        <span id="meld"></span>
-        <span id="clock"></span>
-        <span id="room-tag"></span>
-      </header>
-
-      <section id="board" aria-label="Table"></section>
-
-      <section id="tray" aria-label="Your rack">
-        <div id="rack"></div>
-        <nav id="actions">
-          <button id="new-set" class="ghost">New set</button>
-          <button id="auto" class="ghost">Auto</button>
-          <button id="to-rack" class="ghost">Back to rack</button>
-          <button id="draw" class="ghost">Draw</button>
-          <button id="send" class="primary">Send</button>
-          <button id="again" class="ghost" hidden>New game</button>
-        </nav>
-      </section>
+    <section class="tab-panel hidden" id="panel-player">
+      <input id="name" class="full-input" placeholder="Your name" maxlength="24" autocomplete="off" />
     </section>
 
-    <p id="message" role="status"></p>
-  </main>
+    <section class="tab-panel hidden" id="panel-rules">
+      <input id="timer" class="full-input" placeholder="Turn timer in seconds (60, 0 off)" inputmode="numeric" />
+    </section>
+  </aside>
+
+  <aside id="roster" class="panel hidden" aria-label="Players">
+    <div class="panel-head">
+      <strong id="roster-title">Players</strong>
+      <button id="close-roster" type="button" class="icon-close" aria-label="Close">✕</button>
+    </div>
+    <div id="roster-content"></div>
+  </aside>
+
+  <div id="turn-pill" class="turn-pill hidden">
+    <span class="turn-avatar">●</span>
+    <span class="turn-text" id="turn-text"></span>
+    <span class="turn-timer" id="turn-timer"></span>
+  </div>
+
+  <section id="board" aria-label="Table">
+    <p id="board-hint" class="hint">Create a room or join one to play.</p>
+  </section>
+
+  <section id="dock" class="hidden" aria-label="Your rack">
+    <div id="rack"></div>
+    <nav id="actions">
+      <button id="new-set" type="button">New set</button>
+      <button id="auto" type="button">Auto</button>
+      <button id="to-rack" type="button">To rack</button>
+      <button id="draw" type="button" class="bar-btn">Draw</button>
+      <button id="send" type="button" class="primary">Play</button>
+    </nav>
+  </section>
+
+  <div id="toast" class="hidden"></div>
 
   <div id="curtain" hidden>
     <p id="curtain-name"></p>
-    <button id="curtain-ok" class="primary">Ready</button>
+    <button id="curtain-ok" type="button" class="primary">Ready</button>
+  </div>
+
+  <div id="summary" class="modal hidden">
+    <div class="modal-card">
+      <strong id="summary-title" class="modal-title"></strong>
+      <div id="summary-scores" class="summary-table"></div>
+      <div class="modal-actions">
+        <button id="summary-again" type="button" class="primary full">New game</button>
+        <button id="summary-close" type="button" class="ghost full">Close</button>
+      </div>
+    </div>
   </div>
 
   <script type="module" src="js/main.js"></script>
