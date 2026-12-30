@@ -84,7 +84,13 @@
   </section>
 
   <section id="dock" class="hidden" aria-label="Your rack">
-    <div id="rack"></div>
+    <div class="rack-row">
+      <div id="rack"></div>
+      <div class="rack-tools">
+        <button id="sort-runs" type="button" class="icon-btn" aria-label="Sort by colour and number">↑</button>
+        <button id="sort-groups" type="button" class="icon-btn" aria-label="Group equal numbers">≡</button>
+      </div>
+    </div>
     <nav id="actions">
       <button id="new-set" type="button">New set</button>
       <button id="auto" type="button">Auto</button>
@@ -117,6 +123,7 @@
     setTimeout(() => { document.getElementById('offline').click(); }, 100);
     setTimeout(() => { document.getElementById('curtain-ok').click(); }, 200);
     setTimeout(() => {
+      document.getElementById('sort-groups').click();
       const rack = document.getElementById('rack');
       for (let i = 0; i < 3; i++) rack.children[i].click();
       document.getElementById('new-set').click();

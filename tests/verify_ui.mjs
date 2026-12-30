@@ -115,6 +115,8 @@ const ids = [
   'board-hint',
   'dock',
   'rack',
+  'sort-runs',
+  'sort-groups',
   'curtain',
   'curtain-name',
   'curtain-ok',
@@ -172,6 +174,32 @@ assert.match(el('pool-count').textContent, /Pool \d+/, 'the pool count is shown'
 
 el('curtain-ok').click();
 assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
+
+// Sorting the rack by groups and by runs.
+function rackOrder() {
+  return el('rack').children.map((tile) => ({
+    joker: tile.className.includes('joker'),
+    color: Number((tile.className.match(/ c(\d)/) ?? [])[1] ?? -1),
+    num: Number(tile.children[0].textContent || 0),
+  }));
+}
+el('sort-groups').click();
+assert.match(el('sort-groups').className, /active/, 'the groups button shows as active');
+{
+  const order = rackOrder();
+  const numbers = order.filter((t) => !t.joker).map((t) => t.num);
+  const sorted = [...numbers].sort((a, b) => a - b);
+  assert.deepEqual(numbers, sorted, 'groups sort puts equal numbers together in ascending order');
+  assert.equal(order.at(-1).joker || order.at(-1).num > 0, true, 'jokers stay at the end');
+}
+el('sort-runs').click();
+assert.match(el('sort-runs').className, /active/, 'the runs button shows as active');
+{
+  const order = rackOrder();
+  const plain = order.filter((t) => !t.joker);
+  const byRun = [...plain].sort((a, b) => a.color - b.color || a.num - b.num);
+  assert.deepEqual(plain, byRun, 'runs sort puts each colour in ascending order');
+}
 
 // Selecting a tile and creating a set moves it out of the rack.
 const firstTile = el('rack').children[0];

@@ -84,7 +84,13 @@
   </section>
 
   <section id="dock" class="hidden" aria-label="Your rack">
-    <div id="rack"></div>
+    <div class="rack-row">
+      <div id="rack"></div>
+      <div class="rack-tools">
+        <button id="sort-runs" type="button" class="icon-btn" aria-label="Sort by colour and number">↑</button>
+        <button id="sort-groups" type="button" class="icon-btn" aria-label="Group equal numbers">≡</button>
+      </div>
+    </div>
     <nav id="actions">
       <button id="new-set" type="button">New set</button>
       <button id="auto" type="button">Auto</button>

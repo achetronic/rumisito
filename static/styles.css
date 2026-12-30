@@ -169,7 +169,11 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   background: var(--glass); backdrop-filter: blur(14px);
   box-shadow: 0 -8px 26px rgba(0, 0, 0, 0.25);
 }
-#rack { display: flex; flex-wrap: wrap; gap: 6px; min-height: 68px; align-items: center; }
+.rack-row { display: flex; align-items: center; gap: 10px; }
+#rack { flex: 1; min-width: 0; display: flex; flex-wrap: wrap; gap: 6px; min-height: 68px; align-items: center; }
+.rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.rack-tools .icon-btn { width: 34px; height: 30px; font-size: 15px; }
+.rack-tools .icon-btn.active { background: rgba(242, 184, 75, 0.22); color: var(--gold); }
 #actions { display: flex; gap: 8px; flex-wrap: wrap; }
 #actions button { border-radius: 999px; padding: 10px 16px; }
 

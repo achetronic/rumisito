@@ -55,6 +55,8 @@ export function createView(handlers) {
   const boardHint = $('board-hint');
   const dock = $('dock');
   const rack = $('rack');
+  const sortRuns = $('sort-runs');
+  const sortGroups = $('sort-groups');
   const curtain = $('curtain');
   const curtainName = $('curtain-name');
   const curtainOk = $('curtain-ok');
@@ -92,6 +94,10 @@ export function createView(handlers) {
   playersLabel.textContent = t('room.players');
   nameInput.placeholder = t('player.name');
   timerInput.placeholder = t('rules.timer');
+  sortRuns.setAttribute('title', t('dock.sortRuns'));
+  sortRuns.setAttribute('aria-label', t('dock.sortRuns'));
+  sortGroups.setAttribute('title', t('dock.sortGroups'));
+  sortGroups.setAttribute('aria-label', t('dock.sortGroups'));
   buttons.newSet.textContent = t('dock.newSet');
   buttons.auto.textContent = t('dock.auto');
   buttons.toRack.textContent = t('dock.toRack');
@@ -146,6 +152,8 @@ export function createView(handlers) {
   });
   offlineButton.addEventListener('click', () => handlers.onOffline({ name: nameInput.value.trim() }));
   startButton.addEventListener('click', () => handlers.onStart());
+  sortRuns.addEventListener('click', () => handlers.onSortRuns());
+  sortGroups.addEventListener('click', () => handlers.onSortGroups());
   buttons.newSet.addEventListener('click', () => handlers.onNewSet());
   buttons.auto.addEventListener('click', () => handlers.onAuto());
   buttons.toRack.addEventListener('click', () => handlers.onToRack());
@@ -297,6 +305,9 @@ export function createView(handlers) {
     rack.replaceChildren(
       ...(inGame ? state.working.rack : []).map((tile) => tileElement(tile, state.selection.has(tile.id), handlers.onTile)),
     );
+
+    sortRuns.classList.toggle('active', state.sort === 'runs');
+    sortGroups.classList.toggle('active', state.sort === 'groups');
 
     const hasSelection = state.selection.size > 0;
     const rackSelected = state.working.rack.some((tile) => state.selection.has(tile.id));

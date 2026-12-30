@@ -21,6 +21,7 @@ const state = {
   selection: new Set(),
   message: '',
   curtain: '',
+  sort: null,
 };
 
 const session = new RoomSession({
@@ -48,7 +49,7 @@ function adoptState(snap) {
     state.originalTableIds = new Set(snap.table.flat().map((tile) => tile.id));
     state.working = {
       sets: snap.table.filter((set) => set.length > 0).map((tiles) => ({ tiles: tiles.slice() })),
-      rack: snap.rack.slice(),
+      rack: state.sort ? sortRack(snap.rack, state.sort) : snap.rack.slice(),
     };
     state.selection.clear();
     state.message = '';
@@ -58,6 +59,17 @@ function adoptState(snap) {
     }
   }
   view.render(state);
+}
+
+function sortRack(rack, mode) {
+  const jokerRank = (tile) => (tile.joker ? 1 : 0);
+  const list = rack.slice();
+  if (mode === 'groups') {
+    list.sort((a, b) => jokerRank(a) - jokerRank(b) || a.num - b.num || a.color - b.color || a.id - b.id);
+  } else {
+    list.sort((a, b) => jokerRank(a) - jokerRank(b) || a.color - b.color || a.num - b.num || a.id - b.id);
+  }
+  return list;
 }
 
 function myTurn() {
@@ -129,6 +141,16 @@ const handlers = {
     if (!myTurn()) return;
     if (state.selection.has(tile.id)) state.selection.delete(tile.id);
     else state.selection.add(tile.id);
+    view.render(state);
+  },
+  onSortRuns() {
+    state.sort = 'runs';
+    state.working.rack = sortRack(state.working.rack, 'runs');
+    view.render(state);
+  },
+  onSortGroups() {
+    state.sort = 'groups';
+    state.working.rack = sortRack(state.working.rack, 'groups');
     view.render(state);
   },
   onNewSet() {
