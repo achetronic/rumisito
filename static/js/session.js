@@ -5,21 +5,8 @@ import { playerToken } from './profile.js';
 
 const PEER_FALLBACK_TIMEOUT_MS = 9000;
 
-const REJECTIONS = {
-  'meld-too-small': 'The first meld must add up to at least 30 points.',
-  'meld-first': 'You cannot touch the table before your first meld.',
-  'bad-set': 'A set on the table is not valid.',
-  'table-tile-removed': 'Tiles on the table must stay on the table.',
-  'no-rack-tile': 'Play at least one tile from your rack.',
-  'duplicate-tile': 'A tile appears twice.',
-  'tile-not-available': 'That tile is not available.',
-  'empty-move': 'Play something or draw a tile.',
-  'not-your-turn': 'It is not your turn.',
-  'not-started': 'The game has not started.',
-};
-
-export function rejectionText(code) {
-  return REJECTIONS[code] ?? code;
+export function rejectionKey(code) {
+  return `reject.${code}`;
 }
 
 export class RoomSession {
@@ -91,7 +78,7 @@ export class RoomSession {
     }
     this.relay = this.createRelay();
     this.relay.connect();
-    this.setConn(this.roomId, 'ok');
+    this.setConn('conn.roomReady', 'ok');
     this.broadcast();
   }
 
@@ -111,7 +98,7 @@ export class RoomSession {
       return;
     }
 
-    this.setConn('Connecting', 'work');
+    this.setConn('conn.connecting', 'work');
     const transport = this.createPeerTransport('peer', () => {
       if (this.transport === transport) this.fallbackToRelay();
     });
@@ -132,7 +119,7 @@ export class RoomSession {
     this.engine.setTurnTimer(0);
     names.forEach((name, index) => this.engine.addPlayer(`local-${index}`, name || `Player ${index + 1}`));
     this.engine.startGame();
-    this.setConn('Local game', 'ok');
+    this.setConn('conn.local', 'ok');
     this.emitLocal();
   }
 
@@ -144,13 +131,13 @@ export class RoomSession {
       roomId: this.roomId,
       onMessage: (peerId, msg) => { if (active()) this.handleMessage(peerId, msg, relay); },
       onPeerOpen: () => { if (active()) this.handlePeerOpen(relay); },
-      onStatus: (text, kind) => {
-        if (this.role === 'peer' && this.transport === relay) this.setConn(text, kind || 'ok');
+      onStatus: (code, kind) => {
+        if (this.role === 'peer' && this.transport === relay) this.setConn(`conn.${code}`, kind || 'ok');
       },
-      onError: (message) => {
+      onError: (code) => {
         if (this.role !== 'peer' || this.transport !== relay) return;
-        this.setConn(message, 'err');
-        this.onToast?.(message);
+        this.setConn(`conn.${code}`, 'err');
+        this.onToast?.(`conn.${code}`);
       },
     });
     return relay;
@@ -163,11 +150,11 @@ export class RoomSession {
       roomId: this.roomId,
       onMessage: (peerId, msg) => { if (this.transport === transport) this.handleMessage(peerId, msg, transport); },
       onPeerOpen: () => { if (this.transport === transport) this.handlePeerOpen(transport); },
-      onStatus: (text, kind) => { if (this.transport === transport) this.setConn(text, kind || 'ok'); },
-      onError: (message) => {
+      onStatus: (code, kind) => { if (this.transport === transport) this.setConn(`conn.${code}`, kind || 'ok'); },
+      onError: (code) => {
         if (this.transport !== transport) return;
-        this.setConn(message, 'err');
-        this.onToast?.(message);
+        this.setConn(`conn.${code}`, 'err');
+        this.onToast?.(`conn.${code}`);
       },
       onNegotiationFailed: onFallback,
     });
@@ -180,7 +167,7 @@ export class RoomSession {
     clearTimeout(this.fallbackTimer);
     this.fallbackTimer = null;
     try { this.transport?.destroy?.(); } catch (_) {}
-    this.setConn('Connecting through relay', 'work');
+    this.setConn('conn.relayConnecting', 'work');
     const relay = this.createRelay();
     this.transport = relay;
     relay.connect();
@@ -239,11 +226,11 @@ export class RoomSession {
   applyIntent(idx, intent, peerId = null) {
     const result = this.runIntent(idx, intent);
     if (!result.ok) {
-      const text = rejectionText(result.error);
+      const key = rejectionKey(result.error);
       if (peerId && this.peerRoute.has(peerId)) {
-        this.peerRoute.get(peerId)?.sendToPeer(peerId, { type: 'reject', error: text });
+        this.peerRoute.get(peerId)?.sendToPeer(peerId, { type: 'reject', key });
       } else {
-        this.onToast?.(text);
+        this.onToast?.(key);
       }
       return false;
     }
@@ -302,12 +289,12 @@ export class RoomSession {
       if (!this.inRoom) {
         clearTimeout(this.fallbackTimer);
         this.fallbackTimer = null;
-        this.setConn(this.usingRelay ? 'Relayed' : 'Connected', 'ok');
+        this.setConn(this.usingRelay ? 'conn.relayed' : 'conn.connected', 'ok');
       }
       this.inRoom = true;
       this.onState?.(msg.snap);
     } else if (msg.type === 'reject') {
-      this.onToast?.(msg.error);
+      this.onToast?.(msg.key);
     }
   }
 

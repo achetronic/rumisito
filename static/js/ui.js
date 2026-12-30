@@ -1,3 +1,5 @@
+import { t } from './i18n.js';
+
 const COLOR_NAMES = ['black', 'blue', 'orange', 'red'];
 
 function tileElement(tile, selected, onTile) {
@@ -24,6 +26,9 @@ export function createView(handlers) {
   const timerInput = document.getElementById('timer');
   const players = document.getElementById('players');
   const startButton = document.getElementById('start');
+  const createButton = document.getElementById('create');
+  const joinButton = document.getElementById('join');
+  const offlineButton = document.getElementById('offline');
   const game = document.getElementById('game');
   const barTurn = document.getElementById('turn');
   const barPool = document.getElementById('pool');
@@ -35,30 +40,46 @@ export function createView(handlers) {
   const message = document.getElementById('message');
   const curtain = document.getElementById('curtain');
   const curtainName = document.getElementById('curtain-name');
+  const curtainOk = document.getElementById('curtain-ok');
   const buttons = {
     newSet: document.getElementById('new-set'),
+    auto: document.getElementById('auto'),
     toRack: document.getElementById('to-rack'),
     draw: document.getElementById('draw'),
     send: document.getElementById('send'),
     again: document.getElementById('again'),
   };
 
-  document.getElementById('create').addEventListener('click', () =>
+  createButton.textContent = t('lobby.create');
+  joinButton.textContent = t('lobby.join');
+  offlineButton.textContent = t('lobby.offline');
+  startButton.textContent = t('lobby.start');
+  nameInput.placeholder = t('lobby.name');
+  roomInput.placeholder = t('lobby.room');
+  timerInput.placeholder = t('lobby.timer');
+  buttons.newSet.textContent = t('game.newSet');
+  buttons.auto.textContent = t('game.auto');
+  buttons.toRack.textContent = t('game.backToRack');
+  buttons.draw.textContent = t('game.draw');
+  buttons.send.textContent = t('game.send');
+  buttons.again.textContent = t('game.again');
+  curtainOk.textContent = t('game.ready');
+
+  createButton.addEventListener('click', () =>
     handlers.onCreate({ name: nameInput.value.trim(), room: roomInput.value.trim(), timer: timerInput.value.trim() }),
   );
-  document.getElementById('join').addEventListener('click', () =>
+  joinButton.addEventListener('click', () =>
     handlers.onJoin({ name: nameInput.value.trim(), room: roomInput.value.trim() }),
   );
-  document.getElementById('offline').addEventListener('click', () =>
-    handlers.onOffline({ name: nameInput.value.trim() }),
-  );
+  offlineButton.addEventListener('click', () => handlers.onOffline({ name: nameInput.value.trim() }));
   startButton.addEventListener('click', () => handlers.onStart());
   buttons.newSet.addEventListener('click', () => handlers.onNewSet());
+  buttons.auto.addEventListener('click', () => handlers.onAuto());
   buttons.toRack.addEventListener('click', () => handlers.onToRack());
   buttons.draw.addEventListener('click', () => handlers.onDraw());
   buttons.send.addEventListener('click', () => handlers.onSend());
   buttons.again.addEventListener('click', () => handlers.onAgain());
-  document.getElementById('curtain-ok').addEventListener('click', () => handlers.onCurtainOk());
+  curtainOk.addEventListener('click', () => handlers.onCurtainOk());
 
   function setInputs(state) {
     nameInput.value = state.name;
@@ -69,13 +90,13 @@ export function createView(handlers) {
   function clockText(snap) {
     if (!snap?.started || snap.ended || snap.turnTimerSeconds <= 0) return '';
     const left = Math.max(0, Math.ceil((snap.turnEndsAt - Date.now()) / 1000));
-    return `${left}s`;
+    return t('game.clock', { n: left });
   }
 
   function renderLobby(state) {
     lobby.hidden = false;
     game.hidden = true;
-    lobbyStatus.textContent = state.status;
+    lobbyStatus.textContent = t(state.statusKey, { room: state.room });
     players.replaceChildren(
       ...(state.snap?.players ?? []).map((player) => {
         const item = document.createElement('li');
@@ -96,14 +117,14 @@ export function createView(handlers) {
 
     const yourTurn = snap.started && !snap.ended && snap.turn === snap.you && !state.curtain;
     barTurn.textContent = snap.ended
-      ? `${snap.players[snap.lastGame.winner].name} wins`
+      ? t('game.wins', { name: snap.players[snap.lastGame.winner].name })
       : yourTurn
-        ? 'Your turn'
-        : `${snap.players[snap.turn].name}'s turn`;
-    barPool.textContent = `Pool: ${snap.poolCount}`;
-    barMeld.textContent = snap.players[snap.you].hasMeld ? 'Meld done' : 'Meld needed: 30';
+        ? t('game.yourTurn')
+        : t('game.turnOf', { name: snap.players[snap.turn].name });
+    barPool.textContent = t('game.pool', { n: snap.poolCount });
+    barMeld.textContent = snap.players[snap.you].hasMeld ? t('game.meldDone') : t('game.meldNeeded');
     barClock.textContent = clockText(snap);
-    barRoom.textContent = state.room ? `Room: ${state.room}` : '';
+    barRoom.textContent = state.room ? t('game.room', { code: state.room }) : '';
 
     board.replaceChildren();
     working.sets.forEach((set, index) => {
@@ -121,6 +142,7 @@ export function createView(handlers) {
     const rackSelected = working.rack.some((tile) => selection.has(tile.id));
     const locked = !yourTurn;
     buttons.newSet.disabled = locked || !hasSelection;
+    buttons.auto.disabled = locked || (working.sets.length === 0 && !rackSelected);
     buttons.toRack.disabled = locked || !hasSelection;
     buttons.send.disabled = locked || !rackSelected;
     buttons.draw.disabled = locked;
@@ -135,7 +157,6 @@ export function createView(handlers) {
   function render(state) {
     if (state.snap?.started) renderGame(state);
     else renderLobby(state);
-    if (state.snap?.ended) message.textContent = state.message;
   }
 
   function tick(state) {

@@ -54,7 +54,7 @@ export class MqttTransport {
     try {
       lib = await loadMqttLib();
     } catch (_) {
-      this.onError?.('The relay library did not load.');
+      this.onError?.('relayLib');
       return;
     }
     if (this.destroyed) return;
@@ -64,7 +64,7 @@ export class MqttTransport {
       const topicId = await roomTopicId(this.roomId);
       this.baseTopic = `${TOPIC_ROOT}/${topicId}`;
     } catch (_) {
-      this.onError?.('The relay could not be prepared.');
+      this.onError?.('relayPrep');
       return;
     }
     if (this.destroyed) return;
@@ -75,7 +75,7 @@ export class MqttTransport {
       : `${this.baseTopic}/g/${topicToken(playerToken())}`;
 
     this.connectTimer = setTimeout(() => {
-      if (!this.ready && !this.destroyed) this.onError?.('The relay did not answer.');
+      if (!this.ready && !this.destroyed) this.onError?.('relayTimeout');
     }, CONNECT_TIMEOUT_MS);
 
     for (const url of BROKERS) {
@@ -94,7 +94,7 @@ export class MqttTransport {
         if (!this.ready) {
           this.ready = true;
           clearTimeout(this.connectTimer);
-          if (this.role === 'peer') this.onStatus?.('Relayed', 'ok');
+          if (this.role === 'peer') this.onStatus?.('relayed', 'ok');
         }
         this.onPeerOpen?.(this.role === 'host' ? 'relay' : 'host');
       });

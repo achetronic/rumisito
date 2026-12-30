@@ -60,6 +60,7 @@ const ids = [
   'curtain',
   'curtain-name',
   'new-set',
+  'auto',
   'to-rack',
   'draw',
   'send',

@@ -41,41 +41,41 @@ export class PeerJSTransport {
   }
 
   reportError(err) {
-    this.onError?.(err?.message || String(err));
+    this.onError?.('signaling');
   }
 
   connect() {
     const PeerCtor = window.Peer;
     if (!PeerCtor) {
-      this.onError?.('The signaling library did not load.');
+      this.onError?.('peerMissing');
       return;
     }
     const hostPeerId = `${PEER_PREFIX}-host-${this.roomId}`;
     const myId = this.role === 'host' ? hostPeerId : undefined;
-    this.onStatus?.(this.role === 'host' ? 'Creating room' : 'Connecting', 'work');
+    this.onStatus?.(this.role === 'host' ? 'creating' : 'connecting', 'work');
 
     this.peer = new PeerCtor(myId, { debug: 0, config: RTC_CONFIG });
 
     this.peer.on('open', () => {
       if (this.role === 'host') {
-        this.onStatus?.('Room ready', 'ok');
+        this.onStatus?.('roomReady', 'ok');
         return;
       }
       const conn = this.peer.connect(hostPeerId, { reliable: true });
       this.hostConn = conn;
       conn.on('open', () => {
-        this.onStatus?.('Connected', 'ok');
+        this.onStatus?.('connected', 'ok');
         this.onPeerOpen?.('host');
       });
       conn.on('data', (data) => this.onMessage?.('host', data));
-      conn.on('close', () => this.onError?.('The host closed the connection.'));
+      conn.on('close', () => this.onError?.('closedByHost'));
       conn.on('error', (err) => this.reportError(err));
     });
 
     this.peer.on('connection', (conn) => {
       this.peerConns.set(conn.peer, conn);
       conn.on('open', () => {
-        this.onStatus?.('Player joined', 'ok');
+        this.onStatus?.('playerJoined', 'ok');
         this.onPeerOpen?.(conn.peer);
       });
       conn.on('data', (data) => this.onMessage?.(conn.peer, data));
@@ -88,13 +88,13 @@ export class PeerJSTransport {
       if (this.role === 'peer' && this.onNegotiationFailed && FALLBACK_CODES.has(code)) {
         this.onNegotiationFailed(code);
       } else if (code === 'unavailable-id') {
-        this.onError?.(`Room ${this.roomId} already exists.`);
+        this.onError?.('roomExists');
       } else if (code === 'peer-unavailable') {
-        this.onError?.(`Room ${this.roomId} not found.`);
+        this.onError?.('roomNotFound');
       } else if (code === 'negotiation-failed') {
-        this.onError?.('The connection could not be negotiated.');
+        this.onError?.('negotiation');
       } else {
-        this.onError?.(`Signaling error: ${code}`);
+        this.onError?.('signaling');
       }
     });
   }

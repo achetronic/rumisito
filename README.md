@@ -12,7 +12,13 @@ Run `make help` to list the available targets.
 make serve
 ```
 
-Open `http://localhost:8090` and play.
+Open `http://localhost:8090` and play. Two tabs are enough for a full game: press **Create room** in one and **Join room** with the code in the other. **Play here** runs a two-player game on a single screen.
+
+The room key uses WebCrypto, which browsers only expose on secure origins. `http://localhost` counts as secure; a phone on the same LAN loading `http://<ip>:8090` does not, so the relay is unavailable there.
+
+## How a turn is validated
+
+The player sends the final layout of the table with the ids of every tile in it. The host engine checks that every set is valid, that no table tile disappeared, that at least one rack tile was used, that the first meld adds up to 30 points and that joker rules hold. Rejections come back with a reason.
 
 ## How players connect without an account
 
@@ -33,6 +39,15 @@ No telemetry or analytics today. If added later, it will only count how many peo
 ```bash
 make test
 ```
+
+| Target | Covers |
+|:--|:--|
+| `make test-engine` | Deck, sets, scoring, turns, draws, penalties, round winner |
+| `make test-arrange` | Table arrangement solver against a brute-force reference, exhaustive small domains, shrinking, performance |
+| `make test-crypto` | Room key, sealing, topic ids |
+| `make test-session` | Handshake, snapshots, rejection, turn timer |
+| `make test-game` | Full game loop between host and guest |
+| `make test-ui` | Lobby, selection, set building, clock, curtain |
 
 ## Publishing
 

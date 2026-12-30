@@ -40,6 +40,10 @@ test-crypto: ## Run the room encryption checks.
 test-session: ## Run the room session checks.
 	node tests/verify_session.mjs
 
+.PHONY: test-game
+test-game: ## Run the full game loop checks.
+	node tests/verify_game.mjs
+
 .PHONY: test-ui
 test-ui: ## Run the table UI checks.
 	node tests/verify_ui.mjs
