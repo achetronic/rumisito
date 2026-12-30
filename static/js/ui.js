@@ -54,6 +54,7 @@ export function createView(handlers) {
   const board = $('board');
   const boardHint = $('board-hint');
   const dock = $('dock');
+  const placeBar = $('place-bar');
   const rack = $('rack');
   const sortRuns = $('sort-runs');
   const sortGroups = $('sort-groups');
@@ -101,7 +102,8 @@ export function createView(handlers) {
   buttons.newSet.textContent = t('dock.newSet');
   buttons.auto.textContent = t('dock.auto');
   buttons.toRack.textContent = t('dock.toRack');
-  buttons.draw.textContent = t('dock.draw');
+  buttons.draw.setAttribute('title', t('dock.draw'));
+  buttons.draw.setAttribute('aria-label', t('dock.draw'));
   buttons.send.textContent = t('dock.send');
   curtainOk.textContent = t('game.ready');
   summaryAgain.textContent = t('summary.again');
@@ -283,7 +285,7 @@ export function createView(handlers) {
       turnTimer.classList.toggle('low', Number.parseInt(clockText(snap), 10) <= 5);
     }
 
-    poolCount.textContent = inGame ? t('dock.pool', { n: snap.poolCount }) : '';
+    poolCount.textContent = inGame ? String(snap.poolCount) : '0';
     meldState.textContent = inGame ? (snap.players[snap.you].hasMeld ? t('dock.open') : t('dock.need30')) : '';
 
     boardHint.classList.toggle('hidden', inGame);
@@ -302,6 +304,7 @@ export function createView(handlers) {
     }
 
     dock.classList.toggle('hidden', !inGame);
+    placeBar.classList.toggle('hidden', !inGame);
     rack.replaceChildren(
       ...(inGame ? state.working.rack : []).map((tile) => tileElement(tile, state.selection.has(tile.id), handlers.onTile)),
     );

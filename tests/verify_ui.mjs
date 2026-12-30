@@ -114,6 +114,7 @@ const ids = [
   'board',
   'board-hint',
   'dock',
+  'place-bar',
   'rack',
   'sort-runs',
   'sort-groups',
@@ -152,6 +153,7 @@ const visible = (node) => !node.hidden && !node.classList.contains('hidden');
 
 // Settings panel first, dock hidden.
 assert.equal(el('dock').classList.contains('hidden'), true, 'the dock is hidden until a game starts');
+assert.equal(el('place-bar').classList.contains('hidden'), true, 'the place bar is hidden until a game starts');
 assert.equal(el('turn-pill').classList.contains('hidden'), true, 'the turn pill is hidden until a game starts');
 assert.match(el('brand-name').textContent, /Rumisito/, 'the brand shows the name');
 assert.equal(el('settings').classList.contains('hidden'), false, 'the room panel starts open');
@@ -170,7 +172,7 @@ assert.match(el('curtain-name').textContent, /Pass the device to (Ana|Player 2)/
 assert.equal(el('rack').children.length, 14, 'the player on turn gets 14 tiles');
 assert.equal(el('board-hint').classList.contains('hidden'), true, 'the hint hides while playing');
 assert.match(el('meld-state').textContent, /30/, 'the meld requirement is shown');
-assert.match(el('pool-count').textContent, /Pool \d+/, 'the pool count is shown');
+assert.match(el('pool-count').textContent, /^\d+$/, 'the pool count is shown on the draw pile');
 
 el('curtain-ok').click();
 assert.equal(el('curtain').hidden, true, 'ready hides the curtain');

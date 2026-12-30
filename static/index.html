@@ -16,7 +16,6 @@
       <span class="brand-name" id="brand-name">Rumisito</span>
     </span>
     <div class="hud-center">
-      <span id="pool-count" class="chip"></span>
       <span id="meld-state" class="chip"></span>
     </div>
     <div class="hud-right">
@@ -83,21 +82,27 @@
     <p id="board-hint" class="hint">Create a room or join one to play.</p>
   </section>
 
+  <div id="place-bar" class="place-bar hidden">
+    <button id="new-set" type="button" class="bar-btn">New set</button>
+    <button id="auto" type="button" class="bar-btn">Auto</button>
+    <button id="to-rack" type="button" class="bar-btn">To rack</button>
+    <button id="sort-runs" type="button" class="bar-btn" aria-label="Sort by colour and number">↑</button>
+    <button id="sort-groups" type="button" class="bar-btn" aria-label="Group equal numbers">≡</button>
+  </div>
+
   <section id="dock" class="hidden" aria-label="Your rack">
-    <div class="rack-row">
-      <div id="rack"></div>
-      <div class="rack-tools">
-        <button id="sort-runs" type="button" class="icon-btn" aria-label="Sort by colour and number">↑</button>
-        <button id="sort-groups" type="button" class="icon-btn" aria-label="Group equal numbers">≡</button>
-      </div>
+    <div class="dock-actions">
+      <button id="draw" type="button" class="boneyard" aria-label="Draw">
+        <span class="stack" aria-hidden="true">
+          <i class="s3"></i>
+          <i class="s2"></i>
+          <i class="s1"></i>
+        </span>
+        <span id="pool-count" class="boneyard-count">0</span>
+      </button>
     </div>
-    <nav id="actions">
-      <button id="new-set" type="button">New set</button>
-      <button id="auto" type="button">Auto</button>
-      <button id="to-rack" type="button">To rack</button>
-      <button id="draw" type="button" class="bar-btn">Draw</button>
-      <button id="send" type="button" class="primary">Play</button>
-    </nav>
+    <div id="rack"></div>
+    <button id="send" type="button" class="primary send-btn">Play</button>
   </section>
 
   <div id="toast" class="hidden"></div>
