@@ -17,3 +17,13 @@ help: ## Display this help.
 .PHONY: serve
 serve: ## Serve static/ on http://localhost:8090 (override with HTTP_PORT).
 	python3 -m http.server $(HTTP_PORT) --directory static
+
+##@ Tests
+
+.PHONY: test
+test: ## Run all checks.
+	npm test
+
+.PHONY: test-engine
+test-engine: ## Run the rules engine checks.
+	node tests/verify_engine.mjs
