@@ -37,6 +37,7 @@ export class RoomSession {
     this.peerRoute = new Map();
     this.peerToPlayerIdx = new Map();
     this.fallbackTimer = null;
+    this.turnTimeout = null;
     this.usingRelay = false;
     this.offline = false;
     this.inRoom = false;
@@ -49,6 +50,8 @@ export class RoomSession {
   resetTransport() {
     clearTimeout(this.fallbackTimer);
     this.fallbackTimer = null;
+    clearTimeout(this.turnTimeout);
+    this.turnTimeout = null;
     try { this.transport?.destroy?.(); } catch (_) {}
     try { this.relay?.destroy?.(); } catch (_) {}
     this.transport = null;
@@ -204,6 +207,23 @@ export class RoomSession {
     return true;
   }
 
+  scheduleTurnTimer() {
+    clearTimeout(this.turnTimeout);
+    this.turnTimeout = null;
+    if (this.role !== 'host' || this.offline) return;
+    if (!this.engine.started || this.engine.turnTimerSeconds <= 0) return;
+    const delay = Math.max(0, this.engine.turnEndsAt - Date.now()) + 60;
+    this.turnTimeout = setTimeout(() => this.expireTurn(), delay);
+  }
+
+  expireTurn() {
+    clearTimeout(this.turnTimeout);
+    this.turnTimeout = null;
+    if (this.role !== 'host' || this.offline) return;
+    if (!this.engine.started || this.engine.turnTimerSeconds <= 0) return;
+    this.applyIntent(this.engine.turn, { type: 'draw' });
+  }
+
   sendIntent(intent) {
     if (this.offline) {
       this.applyIntent(this.engine.turn, intent);
@@ -259,6 +279,7 @@ export class RoomSession {
       const route = this.peerRoute.get(peerId) ?? this.transport;
       route?.sendToPeer(peerId, { type: 'state', snap });
     }
+    this.scheduleTurnTimer();
   }
 
   handleMessage(peerId, msg, route = null) {

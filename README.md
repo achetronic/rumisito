@@ -36,7 +36,7 @@ make test
 
 ## Publishing
 
-`.github/workflows/pages.yml` deploys `static/` to GitHub Pages on each push to `main`.
+`.github/workflows/pages.yml` deploys `static/` to GitHub Pages when started by hand from the Actions tab, after enabling Pages in the repository settings.
 
 ---
 

@@ -107,6 +107,11 @@ export class RoomEngine {
     this.lastGame = null;
     this.round = { scores: [], wins: [] };
     this.stamp = 0;
+    this.turnEndsAt = 0;
+  }
+
+  resetTurnClock() {
+    this.turnEndsAt = this.turnTimerSeconds > 0 ? Date.now() + this.turnTimerSeconds * 1000 : 0;
   }
 
   touch() {
@@ -127,6 +132,7 @@ export class RoomEngine {
       ended: this.ended(),
       turn: this.turn,
       turnTimerSeconds: this.turnTimerSeconds,
+      turnEndsAt: this.turnEndsAt,
       poolCount: this.pool.length,
       table: this.table.map((set) => set.map(plain)),
       rack: (player?.rack ?? []).map(plain),
@@ -161,6 +167,7 @@ export class RoomEngine {
   setTurnTimer(seconds) {
     const value = Number(seconds);
     this.turnTimerSeconds = Number.isFinite(value) && value >= 0 ? Math.floor(value) : TURN_TIMER_DEFAULT;
+    if (this.started) this.resetTurnClock();
     this.touch();
   }
 
@@ -187,6 +194,7 @@ export class RoomEngine {
     this.turn = this.pickStartingPlayer(deck.slice(cursor, cursor + this.players.length), rng);
     cursor += this.players.length;
     this.pool = deck.slice(cursor);
+    this.resetTurnClock();
     this.touch();
     return true;
   }
@@ -290,6 +298,7 @@ export class RoomEngine {
 
   advanceTurn() {
     this.turn = (this.turn + 1) % this.players.length;
+    this.resetTurnClock();
   }
 
   lowestRackPlayer() {
@@ -307,6 +316,7 @@ export class RoomEngine {
 
   endGame(winnerIdx) {
     this.started = false;
+    this.turnEndsAt = 0;
     const totals = this.players.map((player) => player.rack.reduce((acc, t) => acc + tileValue(t), 0));
     const sum = totals.reduce((acc, value) => acc + value, 0);
     const game = { winner: winnerIdx, scores: totals.map((value, idx) => (idx === winnerIdx ? sum : -value)) };

@@ -52,6 +52,7 @@ const ids = [
   'turn',
   'pool',
   'meld',
+  'clock',
   'room-tag',
   'board',
   'rack',
