@@ -7,10 +7,14 @@
   --gold: #e0b95c;
   --btn: rgba(255, 255, 255, 0.08);
   --btn-hover: rgba(255, 255, 255, 0.14);
-  --c0: #1f2933;
-  --c1: #2f6fb0;
-  --c2: #d9822b;
-  --c3: #c0392b;
+  --c0-top: #566067;
+  --c0-bot: #1e262b;
+  --c1-top: #5b9ee0;
+  --c1-bot: #1f4d84;
+  --c2-top: #f2b25c;
+  --c2-bot: #b96311;
+  --c3-top: #e2705f;
+  --c3-bot: #8e2318;
 }
 
 * {
@@ -37,6 +41,83 @@ body {
   gap: 12px;
 }
 
+h1 {
+  margin: 0;
+  font-size: 26px;
+}
+
+input {
+  width: 100%;
+  border: 0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font: inherit;
+  color: var(--ink);
+  background: var(--panel-hi);
+}
+
+input:focus {
+  background: #24373f;
+  outline: none;
+}
+
+input::placeholder {
+  color: var(--ink-dim);
+}
+
+#lobby {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: auto 0;
+  padding: 24px;
+  border-radius: 20px;
+  background: var(--panel);
+}
+
+#lobby[hidden] {
+  display: none;
+}
+
+#lobby-status {
+  margin: 0;
+  color: var(--ink-dim);
+}
+
+#lobby-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+#players {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+#players li {
+  padding: 8px 12px;
+  border-radius: 12px;
+  background: var(--panel-hi);
+  color: var(--ink-dim);
+}
+
+#game {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-height: 0;
+  gap: 12px;
+}
+
+#game[hidden] {
+  display: none;
+}
+
 #bar {
   display: flex;
   gap: 16px;
@@ -50,6 +131,10 @@ body {
 #bar #turn {
   color: var(--ink);
   font-weight: 600;
+}
+
+#bar #room-tag {
+  margin-left: auto;
 }
 
 #board {
@@ -68,14 +153,14 @@ body {
 .set {
   display: flex;
   gap: 6px;
-  padding: 8px;
-  border-radius: 14px;
+  padding: 10px;
+  border-radius: 16px;
   background: var(--panel-hi);
   align-items: center;
 }
 
 .set.draft {
-  background: rgba(224, 185, 92, 0.12);
+  background: rgba(224, 185, 92, 0.14);
 }
 
 #tray {
@@ -91,7 +176,7 @@ body {
   display: flex;
   flex-wrap: wrap;
   gap: 6px;
-  min-height: 60px;
+  min-height: 74px;
 }
 
 #actions {
@@ -137,47 +222,66 @@ button:disabled {
   cursor: default;
 }
 
+/* Tiles: plastic faces with a bevel, a bottom edge and an embossed number. */
 .tile {
+  position: relative;
   display: grid;
   place-items: center;
-  width: 40px;
-  height: 56px;
-  border-radius: 10px;
-  font-weight: 700;
-  font-size: 18px;
-  color: #fff;
-  background: var(--c0);
-  box-shadow: 0 1px 0 rgba(0, 0, 0, 0.45);
+  width: 46px;
+  height: 66px;
+  border-radius: 11px;
+  padding: 0;
+  font: 700 21px/1 "Arial Rounded MT Bold", "Helvetica Rounded", system-ui, sans-serif;
+  color: #fbfdff;
+  background: var(--c0-top);
+  box-shadow:
+    0 3px 0 rgba(0, 0, 0, 0.5),
+    0 6px 10px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    inset 0 -3px 6px rgba(0, 0, 0, 0.28);
   cursor: pointer;
   user-select: none;
-  transition: transform 0.08s ease;
+  transition: transform 0.08s ease, box-shadow 0.08s ease;
+  text-shadow: 0 1px 1px rgba(0, 0, 0, 0.55);
+}
+
+.tile::after {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 55%);
+  pointer-events: none;
 }
 
 .tile.c0 {
-  background: var(--c0);
+  background: linear-gradient(180deg, var(--c0-top), var(--c0-bot));
 }
 
 .tile.c1 {
-  background: var(--c1);
+  background: linear-gradient(180deg, var(--c1-top), var(--c1-bot));
 }
 
 .tile.c2 {
-  background: var(--c2);
+  background: linear-gradient(180deg, var(--c2-top), var(--c2-bot));
 }
 
 .tile.c3 {
-  background: var(--c3);
+  background: linear-gradient(180deg, var(--c3-top), var(--c3-bot));
 }
 
 .tile.joker {
-  background: linear-gradient(135deg, #4a3a63, #7a5ea8);
+  background: linear-gradient(160deg, #7f6bb5, #3c2a63 70%);
   color: var(--gold);
 }
 
 .tile.selected {
-  transform: translateY(-8px);
-  outline: 3px solid var(--gold);
-  outline-offset: 1px;
+  transform: translateY(-10px);
+  box-shadow:
+    0 5px 0 rgba(0, 0, 0, 0.5),
+    0 10px 14px rgba(0, 0, 0, 0.4),
+    0 0 0 2px var(--gold),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
 }
 
 #message {
@@ -195,7 +299,7 @@ button:disabled {
   justify-items: center;
   gap: 16px;
   padding: 24px;
-  background: rgba(13, 20, 24, 0.96);
+  background: rgba(13, 20, 24, 0.97);
   text-align: center;
   z-index: 10;
 }

@@ -11,22 +11,41 @@
 </head>
 <body>
   <main id="app">
-    <header id="bar">
-      <span id="turn"></span>
-      <span id="pool"></span>
-      <span id="meld"></span>
-    </header>
-
-    <section id="board" aria-label="Table"></section>
-
-    <section id="tray" aria-label="Your rack">
-      <div id="rack"></div>
-      <nav id="actions">
-        <button id="new-set" class="ghost">New set</button>
-        <button id="to-rack" class="ghost">Back to rack</button>
-        <button id="draw" class="ghost">Draw</button>
-        <button id="send" class="primary">Send</button>
+    <section id="lobby">
+      <h1>Rumisito</h1>
+      <p id="lobby-status">Tile rummy for 2-4 players. No accounts, no ads.</p>
+      <input id="name" placeholder="Your name" autocomplete="off" maxlength="24" />
+      <input id="room" placeholder="Room code" autocomplete="off" maxlength="40" />
+      <input id="timer" placeholder="Turn timer in seconds (60, 0 off)" inputmode="numeric" />
+      <nav id="lobby-actions">
+        <button id="create" class="primary">Create room</button>
+        <button id="join" class="ghost">Join room</button>
+        <button id="offline" class="ghost">Play here</button>
       </nav>
+      <ul id="players"></ul>
+      <button id="start" class="primary" hidden>Start game</button>
+    </section>
+
+    <section id="game" hidden>
+      <header id="bar">
+        <span id="turn"></span>
+        <span id="pool"></span>
+        <span id="meld"></span>
+        <span id="room-tag"></span>
+      </header>
+
+      <section id="board" aria-label="Table"></section>
+
+      <section id="tray" aria-label="Your rack">
+        <div id="rack"></div>
+        <nav id="actions">
+          <button id="new-set" class="ghost">New set</button>
+          <button id="to-rack" class="ghost">Back to rack</button>
+          <button id="draw" class="ghost">Draw</button>
+          <button id="send" class="primary">Send</button>
+          <button id="again" class="ghost" hidden>New game</button>
+        </nav>
+      </section>
     </section>
 
     <p id="message" role="status"></p>

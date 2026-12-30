@@ -106,6 +106,39 @@ export class RoomEngine {
     this.tiles = new Map();
     this.lastGame = null;
     this.round = { scores: [], wins: [] };
+    this.stamp = 0;
+  }
+
+  touch() {
+    this.stamp += 1;
+  }
+
+  ended() {
+    return this.lastGame !== null && !this.started;
+  }
+
+  snapshotFor(idx) {
+    const player = this.players[idx];
+    const plain = (tile) => ({ id: tile.id, color: tile.color, num: tile.num, joker: tile.joker });
+    return {
+      you: idx,
+      stamp: this.stamp,
+      started: this.started,
+      ended: this.ended(),
+      turn: this.turn,
+      turnTimerSeconds: this.turnTimerSeconds,
+      poolCount: this.pool.length,
+      table: this.table.map((set) => set.map(plain)),
+      rack: (player?.rack ?? []).map(plain),
+      players: this.players.map((p) => ({
+        name: p.name,
+        avatar: p.avatar,
+        rackCount: p.rack.length,
+        hasMeld: p.hasMeld,
+      })),
+      round: { scores: this.round.scores.slice(), wins: this.round.wins.slice() },
+      lastGame: this.lastGame,
+    };
   }
 
   addPlayer(token, name, avatar = '') {
@@ -121,12 +154,14 @@ export class RoomEngine {
     this.byToken.set(token, idx);
     this.round.scores.push(0);
     this.round.wins.push(0);
+    this.touch();
     return idx;
   }
 
   setTurnTimer(seconds) {
     const value = Number(seconds);
     this.turnTimerSeconds = Number.isFinite(value) && value >= 0 ? Math.floor(value) : TURN_TIMER_DEFAULT;
+    this.touch();
   }
 
   startGame(rng = Math.random) {
@@ -152,6 +187,7 @@ export class RoomEngine {
     this.turn = this.pickStartingPlayer(deck.slice(cursor, cursor + this.players.length), rng);
     cursor += this.players.length;
     this.pool = deck.slice(cursor);
+    this.touch();
     return true;
   }
 
@@ -182,6 +218,7 @@ export class RoomEngine {
     this.table = sets.map((tiles) => tiles.map((t) => this.tiles.get(t.id)));
     player.hasMeld = true;
     this.passes = 0;
+    this.touch();
 
     if (player.rack.length === 0) return { ok: true, ended: this.endGame(playerIdx) };
     this.advanceTurn();
@@ -241,6 +278,7 @@ export class RoomEngine {
   }
 
   passTurn(playerIdx, drawn) {
+    this.touch();
     if (this.pool.length === 0) this.passes++;
     if (this.pool.length === 0 && this.passes >= this.players.length) {
       const winner = this.lowestRackPlayer();

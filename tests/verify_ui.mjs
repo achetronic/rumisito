@@ -11,6 +11,7 @@ class Element {
     this.hidden = false;
     this.disabled = false;
     this.type = '';
+    this.value = '';
   }
 
   setAttribute(key, value) {
@@ -37,19 +38,32 @@ class Element {
 }
 
 const ids = [
+  'lobby',
+  'lobby-status',
+  'name',
+  'room',
+  'timer',
+  'players',
+  'start',
+  'create',
+  'join',
+  'offline',
+  'game',
   'turn',
   'pool',
   'meld',
+  'room-tag',
   'board',
   'rack',
   'message',
   'curtain',
   'curtain-name',
-  'curtain-ok',
   'new-set',
   'to-rack',
   'draw',
   'send',
+  'again',
+  'curtain-ok',
 ];
 
 const elements = new Map(ids.map((id) => [id, new Element()]));
@@ -61,56 +75,56 @@ globalThis.document = {
   createElement: (tag) => new Element(tag),
 };
 
-globalThis.location = { hash: '' };
-
 await import('../static/js/main.js');
 
 const el = (id) => elements.get(id);
 
-// Curtain shows the first player and hides the board.
-assert.match(el('curtain-name').textContent, /Pass the device to Player \d/, 'the curtain names the first player');
-assert.equal(el('curtain').hidden, false, 'the curtain starts visible');
+// Lobby first.
+assert.equal(el('lobby').hidden, false, 'the lobby is visible on load');
+assert.equal(el('game').hidden, true, 'the game is hidden until it starts');
 
-// Ready: reveal the table.
-el('curtain-ok').click();
-assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
-assert.equal(el('rack').children.length, 14, 'the rack holds 14 tiles');
+// Play here starts a local game behind the curtain.
+el('name').value = 'Ana';
+el('offline').click();
+assert.equal(el('game').hidden, false, 'the game screen replaces the lobby');
+assert.match(el('curtain-name').textContent, /Pass the device to (Ana|Player 2)/, 'the curtain names the player on turn');
+assert.equal(el('curtain').hidden, false, 'the curtain starts visible');
+assert.equal(el('rack').children.length, 14, 'the player on turn gets 14 tiles');
 assert.equal(el('board').children.length, 0, 'the table starts empty');
 assert.match(el('meld').textContent, /30/, 'the first meld requirement is shown');
 
-// Tiles are rendered with a face and are clickable.
-const rackTile = () => el('rack').children[0];
-assert.match(rackTile().textContent, /^(\d+|★)$/, 'a tile shows a number or a joker mark');
-rackTile().click();
-assert.match(el('rack').children[0].className, /selected/, 'clicking a tile selects it');
+el('curtain-ok').click();
+assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
 
-// New set moves the selected tile out of the rack.
+// Selecting a tile and creating a set moves it out of the rack.
+const firstTile = el('rack').children[0];
+assert.match(firstTile.textContent, /^(\d+|★)$/, 'a tile shows a number or a joker mark');
+firstTile.click();
+assert.match(el('rack').children[0].className, /selected/, 'clicking selects the tile');
 el('new-set').click();
 assert.equal(el('board').children.length, 1, 'a new set appears on the table');
 assert.equal(el('rack').children.length, 13, 'the tile leaves the rack');
+assert.match(el('board').children[0].className, /draft/, 'the set is marked as a draft');
 
-// Back to rack returns a tile that came from the rack.
-const draftSet = el('board').children[0];
-draftSet.children[0].click();
+// A tile from the rack can go back.
+el('board').children[0].children[0].click();
 el('to-rack').click();
 assert.equal(el('board').children.length, 0, 'the empty draft set disappears');
-assert.equal(el('rack').children.length, 14, 'the tile comes back to the rack');
+assert.equal(el('rack').children.length, 14, 'the tile returns to the rack');
 
-// Drawing ends the turn and passes the device.
-const currentPlayer = el('curtain-name').textContent;
-el('draw').click();
-assert.notEqual(el('curtain-name').textContent, currentPlayer, 'drawing passes the turn to the next player');
-assert.match(el('curtain-name').textContent, /Pass the device to Player \d/, 'the curtain names the next player');
-el('curtain-ok').click();
-assert.equal(el('rack').children.length, 14, 'the next player gets a fresh rack');
-
-// Send with an invalid meld is rejected with a message.
-const twoTiles = el('rack').children.slice(0, 2);
-twoTiles[0].click();
-twoTiles[1].click();
+// An invalid meld is rejected by the host and keeps the working table.
+el('rack').children[0].click();
+el('rack').children[1].click();
 el('new-set').click();
 el('send').click();
-assert.match(el('message').textContent, /not valid|30/i, 'the host rejects an invalid play');
-assert.equal(el('board').children.length, 1, 'the invalid set stays on the working table');
+assert.match(el('message').textContent, /valid|30/i, 'the host rejects an invalid meld');
+assert.equal(el('board').children.length, 1, 'the rejected set stays on the working table');
+
+// Drawing ends the turn and passes the device.
+const beforeTurn = el('curtain-name').textContent;
+el('draw').click();
+assert.equal(el('curtain').hidden, false, 'the curtain returns after a draw');
+assert.notEqual(el('curtain-name').textContent, beforeTurn, 'the next player is named');
+assert.match(el('curtain-name').textContent, /Pass the device to (Ana|Player 2)/, 'the curtain names the next player');
 
 console.log('ui checks passed');
