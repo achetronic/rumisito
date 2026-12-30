@@ -98,7 +98,8 @@ assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
 
 // Selecting a tile and creating a set moves it out of the rack.
 const firstTile = el('rack').children[0];
-assert.match(firstTile.children[0].textContent, /^(\d+|★)$/, 'a tile shows a number or a joker mark');
+assert.match(firstTile.children[0].textContent, /^\d*$/, 'a tile shows its number, or nothing for a joker icon');
+assert.ok(firstTile.attributes.get('aria-label'), 'a tile carries a readable label');
 firstTile.click();
 assert.match(el('rack').children[0].className, /selected/, 'clicking selects the tile');
 el('new-set').click();

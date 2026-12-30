@@ -6,7 +6,7 @@ function tileElement(tile, selected, onTile) {
   el.className = `tile ${tile.joker ? 'joker' : `c${tile.color}`}${selected ? ' selected' : ''}`;
   const face = document.createElement('span');
   face.className = 'face';
-  face.textContent = tile.joker ? '★' : String(tile.num);
+  face.textContent = tile.joker ? '' : String(tile.num);
   el.appendChild(face);
   el.setAttribute('aria-label', tile.joker ? 'Joker' : `${COLOR_NAMES[tile.color]} ${tile.num}`);
   el.addEventListener('click', (event) => {
