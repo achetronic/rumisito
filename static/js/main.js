@@ -1,43 +1,65 @@
-import { RoomEngine } from './engine.js';
+import { RoomSession } from './session.js';
+import { generateRoomCode } from './crypto.js';
+import { saveName, storedName } from './profile.js';
 import { createView } from './ui.js';
 
-const ERRORS = {
-  'meld-too-small': 'The first meld must add up to at least 30 points.',
-  'meld-first': 'You cannot touch the table before your first meld.',
-  'bad-set': 'A set on the table is not valid.',
-  'table-tile-removed': 'Tiles on the table must stay on the table.',
-  'no-rack-tile': 'Play at least one tile from your rack.',
-  'duplicate-tile': 'A tile appears twice.',
-  'tile-not-available': 'That tile is not available.',
-  'empty-move': 'Play something or draw a tile.',
-  'not-your-turn': 'It is not your turn.',
-  'not-started': 'The game has not started.',
-};
-
-const engine = new RoomEngine();
-engine.setTurnTimer(0);
-engine.addPlayer('p0', 'Player 1');
-engine.addPlayer('p1', 'Player 2');
-engine.startGame();
-
 const state = {
-  engine,
+  name: storedName(),
+  room: '',
+  timer: '60',
+  status: 'Tile rummy for 2-4 players. No accounts, no ads.',
+  isHost: false,
+  snap: null,
   working: { sets: [], rack: [] },
   originalTableIds: new Set(),
   selection: new Set(),
   message: '',
   curtain: '',
-  ended: null,
 };
 
-function beginTurn() {
-  state.originalTableIds = new Set(engine.table.flat().map((tile) => tile.id));
-  state.working = {
-    sets: engine.table.map((set) => ({ tiles: set.slice() })),
-    rack: engine.currentPlayer().rack.slice(),
-  };
-  state.selection.clear();
-  state.message = '';
+const session = new RoomSession({
+  onState: adoptState,
+  onConn: (text) => {
+    state.status = text;
+    view.render(state);
+  },
+  onToast: (text) => {
+    state.message = text;
+    view.render(state);
+  },
+});
+
+function adoptState(snap) {
+  const previous = state.snap;
+  state.snap = snap;
+  if (!snap.started) {
+    view.render(state);
+    return;
+  }
+  const fresh = !previous || previous.stamp !== snap.stamp;
+  if (fresh) {
+    state.originalTableIds = new Set(snap.table.flat().map((tile) => tile.id));
+    state.working = {
+      sets: snap.table.filter((set) => set.length > 0).map((tiles) => ({ tiles: tiles.slice() })),
+      rack: snap.rack.slice(),
+    };
+    state.selection.clear();
+    state.message = snap.ended ? endedMessage(snap) : '';
+    if (session.offline && (!previous || previous.you !== snap.you || !previous.started)) {
+      state.curtain = `Pass the device to ${snap.players[snap.you].name}`;
+    }
+  }
+  view.render(state);
+}
+
+function endedMessage(snap) {
+  const game = snap.lastGame;
+  return `${snap.players[game.winner].name} emptied the rack. Scores: ${game.scores.join(' / ')}`;
+}
+
+function myTurn() {
+  const snap = state.snap;
+  return Boolean(snap?.started && !snap.ended && snap.turn === snap.you && !state.curtain);
 }
 
 function takeSelected() {
@@ -54,33 +76,61 @@ function takeSelected() {
   return taken;
 }
 
-function newTurn() {
-  beginTurn();
-  state.curtain = `Pass the device to ${engine.currentPlayer().name}`;
-}
-
-function finish(ended) {
-  state.ended = ended;
-  state.message = `${engine.players[ended.winner].name} emptied the rack.`;
-  state.curtain = `${engine.players[ended.winner].name} wins: ${ended.scores.join(' / ')}`;
+function parseTimer(raw) {
+  const value = Number(raw);
+  return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 60;
 }
 
 const handlers = {
+  onCreate({ name, room, timer }) {
+    const chosen = name || storedName() || 'Player';
+    if (name) saveName(name);
+    state.name = chosen;
+    state.isHost = true;
+    state.room = room || generateRoomCode();
+    state.timer = String(parseTimer(timer || state.timer));
+    session.host(state.room, { name: chosen, avatar: '' }, { timerSeconds: parseTimer(timer || state.timer) });
+    view.render(state);
+  },
+  onJoin({ name, room }) {
+    const chosen = name || storedName() || 'Guest';
+    if (name) saveName(name);
+    state.name = chosen;
+    state.isHost = false;
+    state.room = room || state.room;
+    state.status = 'Connecting';
+    session.join(state.room, { name: chosen, avatar: '' });
+    view.render(state);
+  },
+  onOffline({ name }) {
+    const chosen = name || storedName() || 'Player';
+    if (name) saveName(name);
+    state.name = chosen;
+    state.isHost = true;
+    state.room = '';
+    session.playOffline([chosen, 'Player 2']);
+  },
+  onStart() {
+    session.startGame();
+  },
+  onAgain() {
+    session.startGame();
+  },
   onTile(tile) {
-    if (state.ended || state.curtain) return;
+    if (!myTurn()) return;
     if (state.selection.has(tile.id)) state.selection.delete(tile.id);
     else state.selection.add(tile.id);
     view.render(state);
   },
   onNewSet() {
-    if (state.ended || state.curtain || state.selection.size === 0) return;
+    if (!myTurn() || state.selection.size === 0) return;
     const taken = takeSelected();
     state.working.sets.push({ tiles: taken });
     state.message = '';
     view.render(state);
   },
   onSet(index) {
-    if (state.ended || state.curtain || state.selection.size === 0) return;
+    if (!myTurn() || state.selection.size === 0) return;
     const target = state.working.sets[index];
     const taken = takeSelected();
     if (taken.length === 0) return;
@@ -90,7 +140,7 @@ const handlers = {
     view.render(state);
   },
   onToRack() {
-    if (state.ended || state.curtain || state.selection.size === 0) return;
+    if (!myTurn() || state.selection.size === 0) return;
     const ids = new Set([...state.selection].filter((id) => !state.originalTableIds.has(id)));
     if (ids.size === 0) {
       state.message = 'Tiles already on the table cannot go back to the rack.';
@@ -107,50 +157,21 @@ const handlers = {
     view.render(state);
   },
   onDraw() {
-    if (state.ended || state.curtain) return;
-    const result = engine.applyDraw(engine.turn);
-    if (!result.ok) {
-      state.message = ERRORS[result.error] ?? result.error;
-      view.render(state);
-      return;
-    }
-    if (result.ended) {
-      finish(result.ended);
-    } else {
-      newTurn();
-    }
-    view.render(state);
+    if (!myTurn()) return;
+    session.sendIntent({ type: 'draw' });
   },
   onSend() {
-    if (state.ended || state.curtain) return;
+    if (!myTurn()) return;
     const sets = state.working.sets
       .filter((set) => set.tiles.length > 0)
       .map((set) => set.tiles.map((tile) => ({ id: tile.id })));
-    const result = engine.applyPlay(engine.turn, sets);
-    if (!result.ok) {
-      state.message = ERRORS[result.error] ?? result.error;
-      view.render(state);
-      return;
-    }
-    if (result.ended) {
-      finish(result.ended);
-    } else {
-      newTurn();
-    }
-    view.render(state);
+    session.sendIntent({ type: 'play', sets });
   },
   onCurtainOk() {
-    if (state.ended) {
-      state.ended = null;
-      engine.startGame();
-    }
-    beginTurn();
     state.curtain = '';
     view.render(state);
   },
 };
 
 const view = createView(handlers);
-beginTurn();
-state.curtain = `Pass the device to ${engine.currentPlayer().name}`;
 view.render(state);
