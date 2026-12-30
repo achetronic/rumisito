@@ -31,3 +31,7 @@ test-engine: ## Run the rules engine checks.
 .PHONY: test-arrange
 test-arrange: ## Run the table arrangement checks.
 	node tests/verify_arrange.mjs
+
+.PHONY: test-ui
+test-ui: ## Run the table UI checks.
+	node tests/verify_ui.mjs
