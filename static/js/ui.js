@@ -28,6 +28,7 @@ export function createView(handlers) {
   const barTurn = document.getElementById('turn');
   const barPool = document.getElementById('pool');
   const barMeld = document.getElementById('meld');
+  const barClock = document.getElementById('clock');
   const barRoom = document.getElementById('room-tag');
   const board = document.getElementById('board');
   const rack = document.getElementById('rack');
@@ -65,6 +66,12 @@ export function createView(handlers) {
     timerInput.value = state.timer;
   }
 
+  function clockText(snap) {
+    if (!snap?.started || snap.ended || snap.turnTimerSeconds <= 0) return '';
+    const left = Math.max(0, Math.ceil((snap.turnEndsAt - Date.now()) / 1000));
+    return `${left}s`;
+  }
+
   function renderLobby(state) {
     lobby.hidden = false;
     game.hidden = true;
@@ -95,6 +102,7 @@ export function createView(handlers) {
         : `${snap.players[snap.turn].name}'s turn`;
     barPool.textContent = `Pool: ${snap.poolCount}`;
     barMeld.textContent = snap.players[snap.you].hasMeld ? 'Meld done' : 'Meld needed: 30';
+    barClock.textContent = clockText(snap);
     barRoom.textContent = state.room ? `Room: ${state.room}` : '';
 
     board.replaceChildren();
@@ -130,5 +138,9 @@ export function createView(handlers) {
     if (state.snap?.ended) message.textContent = state.message;
   }
 
-  return { render };
+  function tick(state) {
+    barClock.textContent = clockText(state.snap);
+  }
+
+  return { render, tick };
 }

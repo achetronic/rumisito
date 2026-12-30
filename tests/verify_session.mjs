@@ -107,6 +107,32 @@ function wait() {
     hostSession.sendIntent({ type: 'play', sets: [rack.slice(0, 2).map((t) => ({ id: t.id }))] });
     assert.match(hostToasts.at(-1) ?? '', /valid|30/i, 'an invalid meld is rejected locally');
   }
+
+  assert.ok(hostSession.engine.turnEndsAt > Date.now(), 'the host arms a turn deadline');
+  assert.ok(hostSession.turnTimeout, 'the host schedules the turn timeout');
+
+  // Expiry draws for the player on turn and moves on.
+  const stampBefore = hostSession.engine.stamp;
+  const turnBefore = hostSession.engine.turn;
+  hostSession.expireTurn();
+  assert.ok(hostSession.engine.stamp > stampBefore, 'expiry advances the state');
+  assert.notEqual(hostSession.engine.turn, turnBefore, 'expiry passes the turn');
+
+  hostSession.destroy();
+  guestSession.destroy();
+}
+
+// A room with the timer off never expires a turn.
+{
+  const snaps = [];
+  const bus = makeBus();
+  const session = new RoomSession({ onState: (snap) => snaps.push(snap), transportFactory: bus.factoryFor(true) });
+  session.host('sala-sin-reloj', { name: 'Ana', avatar: '' }, { timerSeconds: 0 });
+  assert.equal(session.engine.turnEndsAt, 0, 'no deadline when the timer is off');
+  const before = snaps.length;
+  session.expireTurn();
+  assert.equal(snaps.length, before, 'expiry is inert with the timer off');
+  session.destroy();
 }
 
 // Offline session emits snapshots for the player on turn.

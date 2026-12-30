@@ -175,3 +175,6 @@ const handlers = {
 
 const view = createView(handlers);
 view.render(state);
+// unref keeps Node test runs from hanging; browsers return a number.
+const clockTimer = setInterval(() => view.tick(state), 500);
+clockTimer?.unref?.();
