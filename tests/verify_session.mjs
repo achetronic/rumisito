@@ -95,7 +95,7 @@ function wait() {
   const turn = hostSession.engine.turn;
   guestSession.sendIntent({ type: 'draw' });
   if (turn === 0) {
-    assert.equal(guestToasts.at(-1), 'It is not your turn.', 'out-of-turn intents are rejected');
+    assert.equal(guestToasts.at(-1), 'reject.not-your-turn', 'out-of-turn intents are rejected');
   } else {
     assert.equal(guestSnaps.at(-1).stamp > guestSnap.stamp, true, 'a valid draw advances the state');
   }
@@ -105,7 +105,7 @@ function wait() {
   if (hostTurn === 0) {
     const rack = hostSession.engine.players[0].rack;
     hostSession.sendIntent({ type: 'play', sets: [rack.slice(0, 2).map((t) => ({ id: t.id }))] });
-    assert.match(hostToasts.at(-1) ?? '', /valid|30/i, 'an invalid meld is rejected locally');
+    assert.match(hostToasts.at(-1) ?? '', /^reject\./, 'an invalid meld is rejected locally');
   }
 
   assert.ok(hostSession.engine.turnEndsAt > Date.now(), 'the host arms a turn deadline');

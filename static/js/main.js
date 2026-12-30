@@ -1,13 +1,17 @@
 import { RoomSession } from './session.js';
+import { arrange } from './arrange.js';
 import { generateRoomCode } from './crypto.js';
 import { saveName, storedName } from './profile.js';
+import { detectLang, setLang, t } from './i18n.js';
 import { createView } from './ui.js';
+
+setLang(detectLang());
 
 const state = {
   name: storedName(),
   room: '',
-  timer: '60',
-  status: 'Tile rummy for 2-4 players. No accounts, no ads.',
+  timer: '',
+  statusKey: 'app.tagline',
   isHost: false,
   snap: null,
   working: { sets: [], rack: [] },
@@ -19,12 +23,12 @@ const state = {
 
 const session = new RoomSession({
   onState: adoptState,
-  onConn: (text) => {
-    state.status = text;
+  onConn: (key) => {
+    state.statusKey = key;
     view.render(state);
   },
-  onToast: (text) => {
-    state.message = text;
+  onToast: (key) => {
+    state.message = t(key, { room: state.room });
     view.render(state);
   },
 });
@@ -46,7 +50,7 @@ function adoptState(snap) {
     state.selection.clear();
     state.message = snap.ended ? endedMessage(snap) : '';
     if (session.offline && (!previous || previous.you !== snap.you || !previous.started)) {
-      state.curtain = `Pass the device to ${snap.players[snap.you].name}`;
+      state.curtain = t('game.curtain', { name: snap.players[snap.you].name });
     }
   }
   view.render(state);
@@ -54,7 +58,7 @@ function adoptState(snap) {
 
 function endedMessage(snap) {
   const game = snap.lastGame;
-  return `${snap.players[game.winner].name} emptied the rack. Scores: ${game.scores.join(' / ')}`;
+  return t('msg.ended', { name: snap.players[game.winner].name, scores: game.scores.join(' / ') });
 }
 
 function myTurn() {
@@ -77,6 +81,7 @@ function takeSelected() {
 }
 
 function parseTimer(raw) {
+  if (raw === '' || raw === null || raw === undefined) return 60;
   const value = Number(raw);
   return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 60;
 }
@@ -98,7 +103,7 @@ const handlers = {
     state.name = chosen;
     state.isHost = false;
     state.room = room || state.room;
-    state.status = 'Connecting';
+    state.statusKey = 'conn.connecting';
     session.join(state.room, { name: chosen, avatar: '' });
     view.render(state);
   },
@@ -139,11 +144,27 @@ const handlers = {
     state.message = '';
     view.render(state);
   },
+  onAuto() {
+    if (!myTurn()) return;
+    const fromRack = state.working.rack.filter((tile) => state.selection.has(tile.id));
+    const tableTiles = state.working.sets.flatMap((set) => set.tiles);
+    const sets = arrange([...tableTiles, ...fromRack]);
+    if (!sets) {
+      state.message = t('msg.cannotArrange');
+      view.render(state);
+      return;
+    }
+    state.working.sets = sets.map((tiles) => ({ tiles }));
+    state.working.rack = state.working.rack.filter((tile) => !state.selection.has(tile.id));
+    state.selection.clear();
+    state.message = '';
+    view.render(state);
+  },
   onToRack() {
     if (!myTurn() || state.selection.size === 0) return;
     const ids = new Set([...state.selection].filter((id) => !state.originalTableIds.has(id)));
     if (ids.size === 0) {
-      state.message = 'Tiles already on the table cannot go back to the rack.';
+      state.message = t('msg.tableTilesStay');
       view.render(state);
       return;
     }
