@@ -27,3 +27,7 @@ test: ## Run all checks.
 .PHONY: test-engine
 test-engine: ## Run the rules engine checks.
 	node tests/verify_engine.mjs
+
+.PHONY: test-arrange
+test-arrange: ## Run the table arrangement checks.
+	node tests/verify_arrange.mjs
