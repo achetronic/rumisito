@@ -178,16 +178,6 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   transform: scale(1.03); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.55);
 }
 
-/* Ready bar shown at the bottom of the felt before the game starts */
-.ready-bar {
-  position: fixed; bottom: 28px; left: 50%; transform: translateX(-50%); z-index: 23;
-  display: flex; align-items: center; gap: 8px;
-  padding: 7px 10px; border-radius: 999px;
-  background: rgba(10, 19, 15, 0.92); backdrop-filter: blur(10px);
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
-}
-.ready-btn { padding: 10px 26px; min-height: 40px; border-radius: 999px; font-size: var(--fs-base); letter-spacing: 0.04em; }
-
 /* Floating place bar and dock, as in Dominosito */
 .place-bar {
   position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 23;
@@ -274,6 +264,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   box-shadow: 0 10px 0 #9b9482, 0 18px 28px rgba(0, 0, 0, 0.55);
 }
 .send-btn { display: grid; place-items: center; height: 64px; padding: 0 24px; border-radius: 14px; flex-shrink: 0; }
+.ready-btn { min-width: 240px; height: 52px; padding: 0 24px; font-size: var(--fs-lg); letter-spacing: 0.06em; border-radius: 14px; }
 .send-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 
 /* Toast */
@@ -400,6 +391,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   #rack .tile .face { font-size: 27px; }
   .boneyard { width: 50px; height: 58px; }
   .send-btn { height: 58px; padding: 0 16px; }
+  .ready-btn { min-width: 0; flex: 1; height: 48px; }
   .place-bar { gap: 5px; padding: 6px 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
   .bar-btn { padding: 8px 12px; min-height: 36px; }
   #board { padding: 118px 10px 220px; gap: 18px 14px; }

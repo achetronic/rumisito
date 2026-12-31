@@ -181,6 +181,22 @@ assert.equal(tileValue(joker()), 30, 'a joker left on the rack scores 30');
   assert.equal(engine.players[0].rack.length, 14, 'the solo player gets 14 tiles');
 }
 
+// The first meld only counts the new sets, never the tiles already on the table.
+{
+  const table = run(0, 10, 11, 12);
+  const seven = tile(0, 7);
+  const eight = tile(0, 8);
+  const jokerTile = joker();
+  const engine = engineWith(2, {
+    table: [table],
+    racks: [[], [seven, eight, jokerTile]],
+    meld: [0],
+  });
+  engine.turn = 1;
+  const result = play(engine, 1, [[seven, eight, jokerTile], table.slice()]);
+  assert.deepEqual(result, { ok: false, error: 'meld-too-small' }, '24 points with a charged table is still a short meld');
+}
+
 // Manipulation
 {
   const table = [run(0, 4), run(1, 4), run(2, 4), run(3, 4)];

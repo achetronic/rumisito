@@ -119,18 +119,15 @@
   </section>
 
 
-  <div id="ready-bar" class="ready-bar hidden">
-    <button id="ready-btn" type="button" class="primary ready-btn">Ready</button>
-  </div>
-
   <footer id="dock" class="hidden" aria-label="Your rack">
+    <button id="ready-btn" type="button" class="primary ready-btn hidden">Ready</button>
     <div id="place-bar" class="place-bar hidden" role="toolbar">
       <button id="new-set" type="button" class="bar-btn">＋ New set</button>
       <button id="to-rack" type="button" class="bar-btn">↩ Back to rack</button>
       <button id="undo" type="button" class="bar-btn" aria-label="Undo">↺</button>
       <button id="cancel" type="button" class="bar-btn" aria-label="Cancel play">✕</button>
     </div>
-    <div class="dock-actions">
+    <div class="dock-actions" id="dock-actions">
       <button id="draw" type="button" class="boneyard" aria-label="Draw from the pool">
         <span class="stack" aria-hidden="true">
           <i class="s3"></i>
@@ -140,7 +137,7 @@
         <span id="pool-count" class="boneyard-count">0</span>
       </button>
     </div>
-    <div class="rack-wrap">
+    <div class="rack-wrap" id="rack-wrap">
       <div class="rack-tools">
         <button id="sort-runs" type="button" class="icon-btn" aria-label="Sort by colour and number"><span class="icon-rainbow"></span></button>
         <button id="sort-groups" type="button" class="icon-btn" aria-label="Group equal numbers"><span class="icon-number">3</span></button>

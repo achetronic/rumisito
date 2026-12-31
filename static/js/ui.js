@@ -62,8 +62,9 @@ export function createView(handlers) {
   const localBlock = $('local-block');
   const localNote = $('local-note');
   const localPlayersLabel = $('local-players-label');
-  const readyBar = $('ready-bar');
   const readyButton = $('ready-btn');
+  const dockActions = $('dock-actions');
+  const rackWrap = $('rack-wrap');
   const avatarButton = $('avatar-btn');
   const nameInput = $('name');
   const playerHint = $('player-hint');
@@ -644,12 +645,15 @@ export function createView(handlers) {
       board.appendChild(boardHint);
     }
 
-    dock.classList.toggle('hidden', !inGame);
     placeBar.classList.toggle('hidden', !inGame);
 
     const lobbyPlayers = snap?.players?.length ?? 0;
     const waiting = Boolean(snap) && !snap.started && (state.local ? lobbyPlayers >= 1 : lobbyPlayers >= 2);
-    readyBar.classList.toggle('hidden', !waiting);
+    readyButton.classList.toggle('hidden', !waiting);
+    dock.classList.toggle('hidden', !inGame && !waiting);
+    dockActions.classList.toggle('hidden', waiting || !inGame);
+    rackWrap.classList.toggle('hidden', waiting || !inGame);
+    buttons.send.classList.toggle('hidden', waiting || !inGame);
     if (waiting) {
       const readyCount = snap.readies.filter(Boolean).length;
       const mine = Boolean(snap.readies[snap.you]);

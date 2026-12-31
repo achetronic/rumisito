@@ -285,27 +285,31 @@ export class RoomEngine {
     }
     if (resolvedSets.some((tiles) => !isValidSet(tiles))) return 'bad-set';
 
-    if (!player.hasMeld && this.touchedTable(resolvedSets, tableIds)) return 'meld-first';
+    const fresh = this.freshSets(resolvedSets, tableIds);
+    if (!player.hasMeld && fresh === null) return 'meld-first';
     for (const id of tableIds) if (!seen.has(id)) return 'table-tile-removed';
     const fromRack = [...seen].filter((id) => !tableIds.has(id));
     if (fromRack.length === 0) return 'no-rack-tile';
 
     if (!player.hasMeld) {
-      const points = setsPoints(sets.map((tiles) => tiles.map((t) => this.tiles.get(t.id))));
+      const points = setsPoints(fresh);
       if (points === null || points < INITIAL_MELD_MIN) return 'meld-too-small';
     }
     return null;
   }
 
-  touchedTable(resolvedSets, tableIds) {
+  freshSets(resolvedSets, tableIds) {
     const signature = (tiles) => tiles.map((tile) => tile.id).sort((a, b) => a - b).join(',');
-    const remaining = resolvedSets.map(signature);
+    const pending = resolvedSets.slice();
     for (const set of this.table) {
-      const at = remaining.indexOf(signature(set));
-      if (at === -1) return true;
-      remaining.splice(at, 1);
+      const at = pending.findIndex((tiles) => signature(tiles) === signature(set));
+      if (at === -1) return null;
+      pending.splice(at, 1);
     }
-    return remaining.some((sig) => sig.split(',').some((id) => tableIds.has(Number(id))));
+    for (const tiles of pending) {
+      if (tiles.some((tile) => tableIds.has(tile.id))) return null;
+    }
+    return pending;
   }
 
   applyDraw(playerIdx) {
