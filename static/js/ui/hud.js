@@ -1,5 +1,6 @@
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
+import { DEFAULT_AVATAR } from '../profile.js';
 
 export function createHud({ onSettings, onRoster }) {
   const brandName = $('brand-name');
@@ -29,7 +30,7 @@ export function createHud({ onSettings, onRoster }) {
     turnPill.classList.toggle('hidden', !inGame || snap.ended);
     if (!inGame || snap.ended) return;
     const onTurn = snap.players[snap.turn];
-    turnAvatar.textContent = onTurn.avatar || '👤';
+    turnAvatar.textContent = onTurn.avatar || DEFAULT_AVATAR;
     turnText.textContent = yourTurn ? t('turn.mine') : t('turn.other', { name: onTurn.name });
     turnPill.classList.toggle('my-turn', yourTurn);
     const clock = clockText(snap);

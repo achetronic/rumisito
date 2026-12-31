@@ -257,6 +257,7 @@ assert.match(el('pool-count').textContent, /^\d+$/, 'the pool count sits on the 
 el('curtain-ok').click();
 assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
 assert.equal(el('roster-btn').classList.contains('hidden'), false, 'the roster button shows once the game starts');
+assert.equal(el('turn-avatar').textContent, '👶🏻', 'the turn pill falls back to the white baby head');
 
 // Drawer mode: handle shows, tap opens the drawer, tap again closes it.
 assert.equal(el('rack-handle').classList.contains('hidden'), false, 'the rack handle shows in drawer mode');

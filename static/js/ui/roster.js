@@ -1,5 +1,6 @@
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
+import { DEFAULT_AVATAR } from '../profile.js';
 
 export function createRoster() {
   const roster = $('roster');
@@ -19,7 +20,7 @@ export function createRoster() {
     item.className = `roster-item${isTurn ? ' turn' : ''}`;
     const avatar = document.createElement('span');
     avatar.className = 'avatar avatar-sm';
-    avatar.textContent = player.avatar || '👤';
+    avatar.textContent = player.avatar || DEFAULT_AVATAR;
     const left = document.createElement('div');
     left.className = 'roster-left';
     const name = document.createElement('span');
@@ -88,7 +89,7 @@ export function createRoster() {
         players.forEach((player, playerIndex) => {
           const cell = document.createElement('span');
           cell.className = 'round-score';
-          cell.textContent = `${player.avatar || '👤'} ${entry.scores[playerIndex]}`;
+          cell.textContent = `${player.avatar || DEFAULT_AVATAR} ${entry.scores[playerIndex]}`;
           scores.appendChild(cell);
         });
         row.appendChild(round);
