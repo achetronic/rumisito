@@ -223,15 +223,16 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   font-size: var(--fs-sm); font-weight: 800; color: var(--gold); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.rack-wrap { flex: 1 1 auto; display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.rack-wrap { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
 #rack {
   flex: 1 1 auto; min-width: 0;
-  display: flex; gap: 8px; overflow-x: auto; align-items: flex-end;
-  min-height: 92px; padding-top: 14px; padding-bottom: 2px;
+  display: flex; gap: 8px; overflow-x: auto; align-items: center;
+  min-height: 100px; padding-top: 14px; padding-bottom: 14px;
   touch-action: pan-x; overscroll-behavior-x: contain;
-  scrollbar-width: thin; scrollbar-color: #16241d transparent;
+  scrollbar-width: none;
 }
-.rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; padding-bottom: 6px; order: -1; }
+#rack::-webkit-scrollbar { display: none; }
+.rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; order: -1; }
 .icon-rainbow {
   display: block; width: 22px; height: 22px; border-radius: 50%;
   background:
@@ -262,7 +263,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   box-shadow: 0 10px 0 #9b9482, 0 18px 28px rgba(0, 0, 0, 0.55);
 }
 .send-btn { display: grid; place-items: center; height: 64px; padding: 0 24px; border-radius: 14px; flex-shrink: 0; }
-.send-btn svg { width: 26px; height: 26px; fill: currentColor; display: block; transform: rotate(-35deg); }
+.send-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 
 /* Toast */
 #toast {
@@ -383,7 +384,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   .chip { padding: 5px 9px; }
   .panel, #roster { top: 70px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 72vh; padding: 14px; }
   #dock { left: 8px; right: 8px; bottom: 8px; transform: none; max-width: none; padding: 8px; gap: 8px; border-radius: 16px; }
-  #rack { min-height: 82px; gap: 6px; padding-top: 10px; }
+  #rack { min-height: 92px; gap: 6px; padding: 14px 0; }
   #rack .tile { width: 44px; height: 64px; }
   #rack .tile .face { font-size: 27px; }
   .boneyard { width: 50px; height: 58px; }
