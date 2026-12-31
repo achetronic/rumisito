@@ -119,7 +119,8 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .roster-left { display: flex; flex-direction: column; gap: 2px; min-width: 0; flex: 1; }
 .roster-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .roster-score { font-size: var(--fs-xs); color: var(--muted); font-variant-numeric: tabular-nums; }
-.roster-meta { font-size: var(--fs-xs); color: var(--muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.roster-meta { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--muted); flex-shrink: 0; font-variant-numeric: tabular-nums; }
+.roster-meta .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--gold); flex-shrink: 0; }
 .roster-item.turn .roster-meta { color: var(--gold); font-weight: 700; }
 
 /* Turn pill: floats above the dock, same place and look as Dominosito */

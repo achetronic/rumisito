@@ -23,6 +23,7 @@ export function createDock({ handlers, attachTile, rerender }) {
     cancel: $('cancel'),
   };
   let drawerOpen = false;
+  let drawerWasVisible = false;
 
   readyButton.addEventListener('click', () => handlers.onReady());
   sortRuns.addEventListener('click', () => handlers.onSortRuns());
@@ -69,6 +70,12 @@ export function createDock({ handlers, attachTile, rerender }) {
     const lobbyPlayers = snap?.players?.length ?? 0;
     const waiting = Boolean(snap) && !snap.started && (state.local ? lobbyPlayers >= 1 : lobbyPlayers >= 2);
     readyButton.classList.toggle('hidden', !waiting);
+    if (drawerVisible && !drawerWasVisible && typeof dock.getBoundingClientRect === 'function') {
+      dock.style.width = `${Math.round(dock.getBoundingClientRect().width)}px`;
+    } else if (!drawerVisible && drawerWasVisible) {
+      dock.style.width = '';
+    }
+    drawerWasVisible = drawerVisible;
     dock.classList.toggle('open', drawerVisible);
     dock.classList.toggle('drawer-mode', inGame && state.rackMode === 'drawer');
     rackDim.classList.toggle('hidden', !drawerVisible);

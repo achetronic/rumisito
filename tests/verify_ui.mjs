@@ -13,6 +13,7 @@ class Element {
     this.checked = false;
     this.type = '';
     this.value = '';
+    this.style = {};
   }
 
   get className() {
@@ -332,7 +333,9 @@ assert.equal(el('roster').classList.contains('hidden'), false, 'the roster opens
 const rosterItems = el('roster-content').children.filter((child) => child.className.includes('roster-item'));
 assert.equal(rosterItems.length, 2, 'the roster lists both players');
 const rosterText = (node) => [node.textContent, ...node.children.map(rosterText)].join(' ');
-assert.match(rosterText(el('roster-content')), /30 to open/, 'the roster shows who still needs the first meld');
+const rosterNodes = (node) => [node, ...node.children.flatMap(rosterNodes)];
+assert.match(rosterText(el('roster-content')), /\d+ tiles/, 'the roster shows the remaining tiles');
+assert.ok(rosterNodes(el('roster-content')).some((node) => node.className.includes('dot')), 'a dot marks players who have not opened yet');
 
 // About modal.
 el('about-btn').click();
