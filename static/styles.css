@@ -216,13 +216,19 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; padding-bottom: 6px; order: -1; }
 .icon-rainbow {
   display: block; width: 22px; height: 22px; border-radius: 50%;
-  background: conic-gradient(#2a7de0 0 25%, #ffa22b 0 50%, #e8483a 0 75%, #4a4a50 0);
-  filter: blur(1px) saturate(1.45) brightness(1.15);
+  background:
+    radial-gradient(circle at 30% 30%, rgba(42, 125, 224, 0.95) 0 16%, rgba(42, 125, 224, 0) 74%),
+    radial-gradient(circle at 72% 30%, rgba(255, 162, 43, 0.95) 0 16%, rgba(255, 162, 43, 0) 74%),
+    radial-gradient(circle at 30% 72%, rgba(232, 72, 58, 0.95) 0 16%, rgba(232, 72, 58, 0) 74%),
+    radial-gradient(circle at 72% 72%, rgba(63, 184, 106, 0.95) 0 16%, rgba(63, 184, 106, 0) 74%),
+    radial-gradient(circle at 50% 50%, rgba(176, 107, 224, 0.9) 0 18%, rgba(176, 107, 224, 0) 72%),
+    #d6d0c4;
 }
 .icon-number {
   display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
   background: rgba(255, 255, 255, 0.16); color: var(--ivory);
-  font: 700 13px/1 Arial, Helvetica, sans-serif; letter-spacing: -0.4px;
+  font: 700 14px/1 Arial, Helvetica, sans-serif; letter-spacing: -0.4px;
+  box-sizing: border-box;
 }
 .rack-tools .icon-btn { width: 34px; height: 34px; font-size: 15px; }
 .rack-tools .icon-btn.active { background: rgba(242, 184, 75, 0.22); color: var(--gold); }

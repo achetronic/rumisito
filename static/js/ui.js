@@ -344,13 +344,17 @@ export function createView(handlers) {
   }
 
   function attachRackDrag(node, index) {
-    if (typeof node.getBoundingClientRect !== 'function') return;
+    if (typeof node.getBoundingClientRect !== 'function' || typeof window === 'undefined') return;
     node.addEventListener('pointerdown', (event) => {
       if (event.button !== undefined && event.button !== 0) return;
       const rect = node.getBoundingClientRect();
       const offsetX = event.clientX - rect.left;
       const offsetY = event.clientY - rect.top;
+      const startX = event.clientX;
+      const startY = event.clientY;
       let dragged = false;
+      let frame = null;
+      let pendingX = 0;
       const ghost = node.cloneNode(true);
       ghost.classList.add('drag-ghost');
       ghost.style.width = `${rect.width}px`;
@@ -361,15 +365,22 @@ export function createView(handlers) {
         ghost.style.top = `${clientY - offsetY}px`;
       };
 
-      try {
-        node.setPointerCapture?.(event.pointerId);
-      } catch (_) {
-        // Synthetic pointers have no capture target; dragging still works.
-      }
+      const sync = () => {
+        frame = null;
+        place(pendingX, startY);
+        const others = Array.from(rack.children).filter((child) => child !== node);
+        const centers = others.map((child) => {
+          const box = child.getBoundingClientRect();
+          return box.left + box.width / 2;
+        });
+        const slot = slotForX(centers, pendingX);
+        const reference = others[slot] ?? null;
+        if (node.nextSibling !== reference) rack.insertBefore(node, reference);
+      };
 
       const onMove = (moveEvent) => {
-        const dx = moveEvent.clientX - event.clientX;
-        const dy = moveEvent.clientY - event.clientY;
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
         if (!dragged && Math.hypot(dx, dy) < 6) return;
         if (!dragged) {
           dragged = true;
@@ -377,21 +388,21 @@ export function createView(handlers) {
           node.classList.add('dragging');
           document.body.appendChild(ghost);
         }
+        pendingX = moveEvent.clientX;
         place(moveEvent.clientX, moveEvent.clientY);
-        const others = Array.from(rack.children).filter((child) => child !== node);
-        const centers = others.map((child) => {
-          const box = child.getBoundingClientRect();
-          return box.left + box.width / 2;
-        });
-        const slot = slotForX(centers, moveEvent.clientX);
-        const reference = others[slot] ?? null;
-        if (node.nextSibling !== reference) rack.insertBefore(node, reference);
+        if (frame === null) frame = requestAnimationFrame(sync);
       };
 
-      const onUp = () => {
-        node.removeEventListener('pointermove', onMove);
-        node.removeEventListener('pointerup', onUp);
-        node.removeEventListener('pointercancel', onUp);
+      const finish = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', finish);
+        window.removeEventListener('pointercancel', finish);
+        window.removeEventListener('blur', finish);
+        if (frame !== null) {
+          cancelAnimationFrame(frame);
+          frame = null;
+          sync();
+        }
         ghost.remove?.();
         node.classList.remove('dragging');
         if (!dragged) return;
@@ -399,9 +410,10 @@ export function createView(handlers) {
         if (finalIndex !== index) handlers.onReorder(index, finalIndex);
       };
 
-      node.addEventListener('pointermove', onMove);
-      node.addEventListener('pointerup', onUp);
-      node.addEventListener('pointercancel', onUp);
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', finish);
+      window.addEventListener('pointercancel', finish);
+      window.addEventListener('blur', finish);
     });
   }
 
