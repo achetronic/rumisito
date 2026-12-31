@@ -44,11 +44,26 @@ export function createView(handlers) {
     ['es', $('lang-es')],
     ['en', $('lang-en')],
   ];
+  const MODES = [
+    ['online', $('mode-online')],
+    ['local', $('mode-local')],
+  ];
+  const PLAYERS = [
+    [1, $('players-1')],
+    [2, $('players-2')],
+    [3, $('players-3')],
+    [4, $('players-4')],
+  ];
   const roomInput = $('room');
   const connectButton = $('connect');
   const connDot = $('conn-dot');
   const lobbyStatus = $('lobby-status');
-  const startButton = $('start');
+  const onlineBlock = $('online-block');
+  const localBlock = $('local-block');
+  const localNote = $('local-note');
+  const localPlayersLabel = $('local-players-label');
+  const readyBar = $('ready-bar');
+  const readyButton = $('ready-btn');
   const avatarButton = $('avatar-btn');
   const nameInput = $('name');
   const playerHint = $('player-hint');
@@ -57,10 +72,6 @@ export function createView(handlers) {
   const timerLabel = $('timer-label');
   const timerOn = $('timer-on');
   const turnSeconds = $('turn-seconds');
-  const autoLabel = $('auto-label');
-  const autoHelp = $('auto-help');
-  const localLabel = $('local-label');
-  const localGame = $('local-game');
   const aboutButton = $('about-btn');
   const aboutModal = $('about-modal');
   const aboutTitle = $('about-title');
@@ -93,7 +104,6 @@ export function createView(handlers) {
   const summaryClose = $('summary-close');
   const buttons = {
     newSet: $('new-set'),
-    auto: $('auto'),
     toRack: $('to-rack'),
     draw: $('draw'),
     send: $('send'),
@@ -102,6 +112,7 @@ export function createView(handlers) {
   };
 
   let role = 'host';
+  let mode = 'online';
   let tab = 'room';
   let settingsOpen = true;
   let rosterOpen = false;
@@ -117,19 +128,19 @@ export function createView(handlers) {
     rosterTitle.textContent = t('roster.title');
     roomInput.placeholder = t('room.code');
     connectButton.textContent = t('room.connect');
-    startButton.textContent = t('room.start');
+    localNote.textContent = t('room.localNote');
+    localPlayersLabel.textContent = t('room.localPlayers');
+    readyButton.textContent = t('dock.ready');
+    for (const [name, button] of MODES) button.textContent = t(`room.mode${name === 'online' ? 'Online' : 'Local'}`);
     nameInput.placeholder = t('player.name');
     playerHint.textContent = t('player.hint');
     langLabel.textContent = t('player.lang');
     timerLabel.textContent = t('rules.turnTimer');
     turnSeconds.placeholder = t('rules.turnSeconds');
-    autoLabel.textContent = t('rules.auto');
-    localLabel.textContent = t('rules.local');
     aboutButton.textContent = t('about.title');
     aboutTitle.textContent = t('about.title');
     aboutHandle.textContent = t('about.handle');
     buttons.newSet.textContent = t('dock.newSet');
-    buttons.auto.textContent = t('dock.auto');
     buttons.toRack.textContent = t('dock.toRack');
     buttons.undo.setAttribute('title', t('dock.undo'));
     buttons.undo.setAttribute('aria-label', t('dock.undo'));
@@ -211,9 +222,16 @@ export function createView(handlers) {
   }
   timerOn.addEventListener('change', () => handlers.onTimerToggle(timerOn.checked));
   turnSeconds.addEventListener('change', () => handlers.onTimerSeconds(turnSeconds.value.trim()));
-  autoHelp.addEventListener('change', () => handlers.onAutoHelp(autoHelp.checked));
-  localGame.addEventListener('change', () => handlers.onLocalGame());
-  startButton.addEventListener('click', () => handlers.onStart());
+  for (const [name, button] of MODES) {
+    button.addEventListener('click', () => {
+      mode = name;
+      handlers.onMode(name);
+    });
+  }
+  for (const [count, button] of PLAYERS) {
+    button.addEventListener('click', () => handlers.onLocalPlayers(count));
+  }
+  readyButton.addEventListener('click', () => handlers.onReady());
   aboutButton.addEventListener('click', () => {
     aboutOpen = true;
     settingsOpen = false;
@@ -229,7 +247,6 @@ export function createView(handlers) {
   sortRuns.addEventListener('click', () => handlers.onSortRuns());
   sortGroups.addEventListener('click', () => handlers.onSortGroups());
   buttons.newSet.addEventListener('click', () => handlers.onNewSet());
-  buttons.auto.addEventListener('click', () => handlers.onAuto());
   buttons.toRack.addEventListener('click', () => handlers.onToRack());
   buttons.undo.addEventListener('click', () => handlers.onUndo());
   buttons.cancel.addEventListener('click', () => handlers.onCancel());
@@ -578,16 +595,16 @@ export function createView(handlers) {
     for (const [name, button] of LANGS) button.className = `seg${name === state.lang ? ' active' : ''}`;
     lobbyStatus.textContent = t(state.statusKey, { room: state.room });
     connDot.className = `status-dot${state.connKind && state.connKind !== 'idle' ? ` ${state.connKind}` : ''}`;
-    startButton.classList.toggle('hidden', !state.isHost);
-    startButton.disabled = !(state.isHost && (snap?.players?.length ?? 0) >= 2 && !snap?.started);
+    for (const [name, button] of MODES) button.className = `seg${name === state.mode ? ' active' : ''}`;
+    onlineBlock.classList.toggle('hidden', state.mode === 'local');
+    localBlock.classList.toggle('hidden', state.mode !== 'local');
+    for (const [count, button] of PLAYERS) button.className = `seg${count === state.localPlayers ? ' active' : ''}`;
     roomInput.value = state.room;
     if (document.activeElement !== nameInput) nameInput.value = state.name;
     avatarButton.textContent = state.avatar || '👶';
     timerOn.checked = state.rules.timerOn;
     turnSeconds.classList.toggle('hidden', !state.rules.timerOn);
     if (document.activeElement !== turnSeconds) turnSeconds.value = state.rules.timerSeconds;
-    autoHelp.checked = state.rules.autoHelp;
-    localGame.checked = state.local;
 
     emojiPicker.classList.toggle('hidden', !emojiOpen);
     aboutModal.classList.toggle('hidden', !aboutOpen);
@@ -629,7 +646,18 @@ export function createView(handlers) {
 
     dock.classList.toggle('hidden', !inGame);
     placeBar.classList.toggle('hidden', !inGame);
-    buttons.auto.classList.toggle('hidden', !state.rules.autoHelp);
+
+    const lobbyPlayers = snap?.players?.length ?? 0;
+    const waiting = Boolean(snap) && !snap.started && (state.local ? lobbyPlayers >= 1 : lobbyPlayers >= 2);
+    readyBar.classList.toggle('hidden', !waiting);
+    if (waiting) {
+      const readyCount = snap.readies.filter(Boolean).length;
+      const mine = Boolean(snap.readies[snap.you]);
+      readyButton.textContent = state.local && lobbyPlayers > 1
+        ? t('dock.readyCount', { n: readyCount, total: lobbyPlayers })
+        : t('dock.ready');
+      readyButton.disabled = state.local ? readyCount >= lobbyPlayers : mine;
+    }
     $('pool-count').textContent = inGame ? String(snap.poolCount) : '0';
     const rackTiles = (inGame ? state.working.rack : []).map((tile) =>
       tileElement(tile, state.selection.has(tile.id), handlers.onTile),
@@ -646,7 +674,6 @@ export function createView(handlers) {
     );
     const locked = !yourTurn;
     buttons.newSet.disabled = locked || !hasSelection;
-    buttons.auto.disabled = locked || (state.working.sets.length === 0 && !rackSelected);
     buttons.undo.disabled = locked || state.history.length === 0;
     buttons.cancel.disabled = locked || state.history.length === 0;
     buttons.toRack.disabled = locked || !hasSelection;

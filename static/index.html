@@ -34,18 +34,33 @@
     </div>
 
     <section class="tab-panel" id="panel-room">
-      <div class="segmented" id="role-seg">
-        <button type="button" id="role-host" class="seg active">Create room</button>
-        <button type="button" id="role-peer" class="seg">Join room</button>
+      <div class="segmented" id="mode-seg">
+        <button type="button" id="mode-online" class="seg active">Online</button>
+        <button type="button" id="mode-local" class="seg">Local</button>
       </div>
-      <input id="room" class="full-input" placeholder="Room name" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" />
-      <button id="connect" type="button" class="primary full">Connect</button>
-      <div class="conn-status">
-        <span id="conn-dot" class="status-dot"></span>
-        <span id="lobby-status">Offline</span>
+      <div class="panel-section" id="online-block">
+        <div class="segmented" id="role-seg">
+          <button type="button" id="role-host" class="seg active">Create room</button>
+          <button type="button" id="role-peer" class="seg">Join room</button>
+        </div>
+        <input id="room" class="full-input" placeholder="Room name" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" />
+        <button id="connect" type="button" class="primary full">Connect</button>
+        <div class="conn-status">
+          <span id="conn-dot" class="status-dot"></span>
+          <span id="lobby-status">Offline</span>
+        </div>
       </div>
-      <div class="panel-section">
-        <button id="start" type="button" class="full" hidden disabled>Deal tiles</button>
+      <div class="panel-section hidden" id="local-block">
+        <p class="hint" id="local-note">This is a turn-based game on the same device.</p>
+        <div class="field-block">
+          <span class="field-label" id="local-players-label">Players</span>
+          <div class="segmented compact4" id="players-seg">
+            <button type="button" id="players-1" class="seg">1</button>
+            <button type="button" id="players-2" class="seg active">2</button>
+            <button type="button" id="players-3" class="seg">3</button>
+            <button type="button" id="players-4" class="seg">4</button>
+          </div>
+        </div>
       </div>
     </section>
 
@@ -80,24 +95,6 @@
         </div>
         <input id="turn-seconds" class="full-input hidden" placeholder="Seconds per turn" inputmode="numeric" maxlength="4" />
       </div>
-      <div class="panel-section">
-        <div class="switch-row">
-          <span class="field-label" id="auto-label">Auto arrangement help</span>
-          <label class="switch">
-            <input id="auto-help" type="checkbox" />
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
-      <div class="panel-section">
-        <div class="switch-row">
-          <span class="field-label" id="local-label">Play on this device (2 players)</span>
-          <label class="switch">
-            <input id="local-game" type="checkbox" />
-            <span class="slider"></span>
-          </label>
-        </div>
-      </div>
     </section>
 
     <button id="about-btn" type="button" class="panel-about">Rumisito</button>
@@ -122,11 +119,14 @@
   </section>
 
 
+  <div id="ready-bar" class="ready-bar hidden">
+    <button id="ready-btn" type="button" class="primary ready-btn">Ready</button>
+  </div>
+
   <footer id="dock" class="hidden" aria-label="Your rack">
     <div id="place-bar" class="place-bar hidden" role="toolbar">
       <button id="new-set" type="button" class="bar-btn">＋ New set</button>
       <button id="to-rack" type="button" class="bar-btn">↩ Back to rack</button>
-      <button id="auto" type="button" class="bar-btn hidden">Auto</button>
       <button id="undo" type="button" class="bar-btn" aria-label="Undo">↺</button>
       <button id="cancel" type="button" class="bar-btn" aria-label="Cancel play">✕</button>
     </div>

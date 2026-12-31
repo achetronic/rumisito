@@ -106,6 +106,7 @@ export class RoomEngine {
     this.tiles = new Map();
     this.lastGame = null;
     this.round = { scores: [], wins: [], history: [] };
+    this.readies = [];
     this.stamp = 0;
     this.turnEndsAt = 0;
   }
@@ -130,6 +131,7 @@ export class RoomEngine {
       stamp: this.stamp,
       started: this.started,
       ended: this.ended(),
+      readies: this.readies.slice(),
       turn: this.turn,
       turnTimerSeconds: this.turnTimerSeconds,
       turnEndsAt: this.turnEndsAt,
@@ -164,8 +166,20 @@ export class RoomEngine {
     this.byToken.set(token, idx);
     this.round.scores.push(0);
     this.round.wins.push(0);
+    this.readies.push(false);
     this.touch();
     return idx;
+  }
+
+  setReady(idx, ready = true) {
+    if (this.started || idx < 0 || idx >= this.players.length) return false;
+    this.readies[idx] = Boolean(ready);
+    this.touch();
+    return true;
+  }
+
+  allReady() {
+    return this.players.length > 0 && this.readies.length === this.players.length && this.readies.every(Boolean);
   }
 
   setProfile(idx, { name, avatar } = {}) {
@@ -185,7 +199,7 @@ export class RoomEngine {
   }
 
   startGame(rng = Math.random) {
-    if (this.players.length < 2) return false;
+    if (this.players.length < 1) return false;
     const deck = makeDeck(rng);
     this.tiles = new Map(deck.map((tile) => [tile.id, tile]));
     this.table = [];
@@ -193,6 +207,7 @@ export class RoomEngine {
     this.passes = 0;
     this.started = true;
     this.lastGame = null;
+    this.readies = this.readies.map(() => false);
 
     for (const player of this.players) {
       player.rack = [];

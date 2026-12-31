@@ -96,7 +96,6 @@ const ids = [
   'connect',
   'conn-dot',
   'lobby-status',
-  'start',
   'avatar-btn',
   'name',
   'player-hint',
@@ -108,10 +107,20 @@ const ids = [
   'timer-label',
   'timer-on',
   'turn-seconds',
-  'auto-label',
-  'auto-help',
-  'local-label',
-  'local-game',
+  'mode-seg',
+  'mode-online',
+  'mode-local',
+  'online-block',
+  'local-block',
+  'local-note',
+  'local-players-label',
+  'players-seg',
+  'players-1',
+  'players-2',
+  'players-3',
+  'players-4',
+  'ready-bar',
+  'ready-btn',
   'about-btn',
   'about-modal',
   'about-title',
@@ -135,7 +144,6 @@ const ids = [
   'sort-groups',
   'pool-count',
   'new-set',
-  'auto',
   'to-rack',
   'undo',
   'cancel',
@@ -194,19 +202,26 @@ assert.equal(el('panel-title').textContent, 'Ajustes', 'the language switch tran
 el('lang-en').click();
 assert.equal(el('panel-title').textContent, 'Settings', 'switching back restores English');
 
-// Rules tab and the hidden auto help.
+// Rules tab holds only the turn timer switch.
 el('tab-rules').click();
 assert.equal(el('panel-rules').classList.contains('hidden'), false, 'the rules tab opens its panel');
-el('auto-help').checked = true;
-el('auto-help').click();
-assert.equal(el('auto').classList.contains('hidden'), false, 'auto help shows the Auto button');
-el('auto-help').checked = false;
-el('auto-help').click();
-assert.equal(el('auto').classList.contains('hidden'), true, 'without the rule the Auto button stays hidden');
+assert.ok(el('timer-on'), 'the rules tab keeps the turn timer switch');
 
-// Local game from the rules switch.
-el('local-game').checked = true;
-el('local-game').click();
+// Room tab: online by default, local mode with player count and ready button.
+el('tab-room').click();
+assert.equal(el('online-block').classList.contains('hidden'), false, 'online block shows by default');
+assert.equal(el('local-block').classList.contains('hidden'), true, 'local block starts hidden');
+el('mode-local').click();
+assert.equal(el('online-block').classList.contains('hidden'), true, 'local mode hides the online block');
+assert.equal(el('local-block').classList.contains('hidden'), false, 'local mode shows the local block');
+assert.match(el('local-note').textContent, /turn-based game on the same device/, 'the local note explains the mode');
+assert.match(el('players-2').className, /active/, 'two players is the default');
+assert.equal(el('ready-bar').classList.contains('hidden'), false, 'the ready bar shows in the local lobby');
+assert.match(el('ready-btn').textContent, /Ready/, 'the ready button is labelled');
+el('ready-btn').click();
+assert.match(el('ready-btn').textContent, /1\/2/, 'the first local player is ready');
+el('ready-btn').click();
+assert.equal(el('ready-bar').classList.contains('hidden'), true, 'the ready bar hides once the game starts');
 assert.equal(el('dock').classList.contains('hidden'), false, 'the dock appears with the game');
 assert.equal(el('place-bar').classList.contains('hidden'), false, 'the place bar appears with the game');
 assert.equal(el('settings').classList.contains('hidden'), true, 'the settings panel closes when the game starts');

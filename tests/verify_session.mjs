@@ -135,19 +135,25 @@ function wait() {
   session.destroy();
 }
 
-// Offline session emits snapshots for the player on turn.
+// Local room waits for every player to be ready, then deals.
 {
   const snaps = [];
   const session = new RoomSession({ onState: (snap) => snaps.push(snap) });
-  session.playOffline(['Ana', 'Beto']);
-  assert.equal(snaps.length, 1, 'offline play emits a snapshot');
-  assert.equal(snaps[0].started, true);
-  assert.equal(snaps[0].you, session.engine.turn, 'the snapshot belongs to the player on turn');
-  assert.equal(snaps[0].rack.length, 14);
-  const before = snaps[0].stamp;
+  session.playLocal(['Ana', 'Beto']);
+  assert.equal(snaps.at(-1).started, false, 'the local room waits before dealing');
+  assert.deepEqual(snaps.at(-1).readies, [false, false], 'nobody is ready yet');
+  session.sendReady();
+  assert.deepEqual(snaps.at(-1).readies, [true, false], 'the first ready press marks the first player');
+  assert.equal(snaps.at(-1).started, false, 'the game waits for the rest');
+  session.sendReady();
+  assert.equal(snaps.at(-1).started, true, 'all ready starts the local game');
+  assert.equal(snaps.at(-1).rack.length, 14, 'the local game deals 14 tiles');
+  assert.equal(snaps.at(-1).you, session.engine.turn, 'the snapshot belongs to the player on turn');
+  const before = snaps.at(-1).stamp;
+  const youBefore = snaps.at(-1).you;
   session.sendIntent({ type: 'draw' });
-  assert.equal(snaps[1].stamp > before, true, 'drawing advances the state');
-  assert.notEqual(snaps[1].you, snaps[0].you, 'the next snapshot belongs to the other player');
+  assert.equal(snaps.at(-1).stamp > before, true, 'drawing advances the state');
+  assert.notEqual(snaps.at(-1).you, youBefore, 'the next snapshot belongs to the other player');
 }
 
 console.log('session checks passed');

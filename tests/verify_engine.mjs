@@ -161,6 +161,26 @@ assert.equal(tileValue(joker()), 30, 'a joker left on the rack scores 30');
   assert.deepEqual(result, { ok: false, error: 'meld-first' }, 'splitting a table set before the first meld is rejected');
 }
 
+// Readies and single-player local rooms.
+{
+  const engine = new RoomEngine();
+  engine.addPlayer('a', 'A');
+  engine.addPlayer('b', 'B');
+  assert.deepEqual(engine.readies, [false, false], 'nobody is ready on arrival');
+  engine.setReady(0);
+  assert.equal(engine.allReady(), false, 'one ready is not enough');
+  engine.setReady(1);
+  assert.equal(engine.allReady(), true, 'all ready starts the lobby');
+  assert.equal(engine.startGame(), true, 'the game starts once everyone is ready');
+  assert.deepEqual(engine.readies, [false, false], 'readies reset when the game starts');
+}
+{
+  const engine = new RoomEngine();
+  engine.addPlayer('a', 'A');
+  assert.equal(engine.startGame(), true, 'a solo local game can start');
+  assert.equal(engine.players[0].rack.length, 14, 'the solo player gets 14 tiles');
+}
+
 // Manipulation
 {
   const table = [run(0, 4), run(1, 4), run(2, 4), run(3, 4)];

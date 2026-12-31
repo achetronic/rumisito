@@ -109,7 +109,7 @@ export class RoomSession {
     }, PEER_FALLBACK_TIMEOUT_MS);
   }
 
-  playOffline(names) {
+  playLocal(names) {
     this.resetTransport();
     this.offline = true;
     this.role = 'host';
@@ -118,9 +118,30 @@ export class RoomSession {
     this.engine = new RoomEngine();
     this.engine.setTurnTimer(0);
     names.forEach((name, index) => this.engine.addPlayer(`local-${index}`, name || `Player ${index + 1}`));
-    this.engine.startGame();
     this.setConn('conn.local', 'ok');
     this.emitLocal();
+  }
+
+  sendReady() {
+    if (this.offline) {
+      const next = this.engine.readies.findIndex((ready) => !ready);
+      if (next === -1) return;
+      this.engine.setReady(next, true);
+      if (this.engine.allReady()) this.engine.startGame();
+      this.emitLocal();
+      return;
+    }
+    if (this.role === 'host') {
+      this.markReady(this.hostIndex);
+      return;
+    }
+    this.transport?.sendToHost({ type: 'ready', token: playerToken() });
+  }
+
+  markReady(idx) {
+    if (!this.engine.setReady(idx, true)) return;
+    if (this.engine.allReady() && this.engine.players.length >= 2) this.engine.startGame();
+    this.broadcast();
   }
 
   createRelay() {
@@ -197,6 +218,16 @@ export class RoomSession {
     this.transport?.sendToHost({ type: 'profile', token: playerToken(), name: profile.name, avatar: profile.avatar });
   }
 
+  reset() {
+    this.resetTransport();
+    this.offline = false;
+    this.role = 'host';
+    this.roomId = '';
+    this.inRoom = false;
+    this.engine = new RoomEngine();
+    this.setConn('conn.offline', 'idle');
+  }
+
   setTimer(seconds) {
     if (this.role !== 'host' || this.offline) return;
     this.engine.setTurnTimer(seconds);
@@ -204,7 +235,13 @@ export class RoomSession {
   }
 
   startGame() {
-    if (this.role !== 'host' || this.offline) return false;
+    if (this.offline) {
+      if (this.engine.started || this.engine.players.length < 1) return false;
+      this.engine.startGame();
+      this.emitLocal();
+      return true;
+    }
+    if (this.role !== 'host') return false;
     if (this.engine.players.length < 2 || this.engine.started) return false;
     this.engine.startGame();
     this.broadcast();
@@ -299,6 +336,9 @@ export class RoomSession {
       } else if (msg.type === 'profile') {
         const idx = this.peerToPlayerIdx.get(peerId) ?? this.engine.byToken.get(msg.token);
         if (idx !== undefined && this.engine.setProfile(idx, { name: msg.name, avatar: msg.avatar })) this.broadcast();
+      } else if (msg.type === 'ready') {
+        const idx = this.peerToPlayerIdx.get(peerId) ?? this.engine.byToken.get(msg.token);
+        if (idx !== undefined) this.markReady(idx);
       } else if (msg.type === 'intent') {
         const idx = this.peerToPlayerIdx.get(peerId) ?? this.engine.byToken.get(msg.token);
         if (idx !== undefined) this.applyIntent(idx, msg.intent, peerId);
