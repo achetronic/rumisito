@@ -32,9 +32,9 @@ html, body {
   background: var(--glass); backdrop-filter: blur(14px);
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
 }
-.brand { display: inline-flex; align-items: center; gap: 12px; }
+.brand { display: inline-flex; align-items: center; gap: 14px; }
 .brand-mark {
-  display: grid; place-items: center; width: 34px; height: 46px; border-radius: 8px;
+  display: grid; place-items: center; width: 34px; height: 48px; border-radius: 9px;
   background: linear-gradient(160deg, #fdfbf3, #efe9d9 55%, #cdc6b3);
   color: #1a5fc6; font: 700 17px/1 Arial, Helvetica, sans-serif;
   box-shadow: 0 3px 0 #9b9482, 0 5px 9px rgba(0, 0, 0, 0.35);
@@ -134,7 +134,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
 /* Turn pill: floats above the dock, same place and look as Dominosito */
 .turn-pill {
-  position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 24;
+  position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 24;
   display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 20px);
   padding: 10px 20px 10px 16px; border-radius: 14px;
   background: rgba(10, 19, 15, 0.92); backdrop-filter: blur(10px);
@@ -152,7 +152,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 #board {
   position: absolute; inset: 0; overflow: auto;
   display: flex; flex-wrap: wrap; align-content: flex-start; gap: 26px 22px;
-  padding: 122px 22px 240px;
+  padding: 148px 22px 240px;
 }
 #board-hint { margin: auto; }
 .set {
@@ -197,6 +197,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .bar-btn.active { background: rgba(242, 184, 75, 0.24); color: var(--gold); }
 
 #dock {
+  --rack-h: 72px;
   position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 22;
   max-width: calc(100vw - 20px);
   display: flex; align-items: center; gap: 12px;
@@ -208,8 +209,9 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .boneyard {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  width: 58px; height: 64px; padding: 6px 4px 4px;
+  width: 58px; height: var(--rack-h); padding: 6px 4px 4px;
   background: rgba(255, 255, 255, 0.05); border-radius: 12px;
+  flex-shrink: 0;
 }
 .boneyard:hover { background: rgba(255, 255, 255, 0.11); }
 .boneyard .stack { position: relative; width: 38px; height: 28px; display: block; }
@@ -263,7 +265,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   transition: none;
   box-shadow: 0 10px 0 #9b9482, 0 18px 28px rgba(0, 0, 0, 0.55);
 }
-.send-btn { display: grid; place-items: center; height: 64px; padding: 0 24px; border-radius: 14px; flex-shrink: 0; }
+.send-btn { display: grid; place-items: center; width: 58px; height: var(--rack-h); padding: 0; border-radius: 14px; flex-shrink: 0; }
 .ready-btn { min-width: 240px; height: 52px; padding: 0 24px; font-size: var(--fs-lg); letter-spacing: 0.06em; border-radius: 14px; }
 .send-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 
@@ -381,23 +383,24 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 }
 
 @media (max-width: 720px) {
-  #hud { padding: 10px 8px; gap: 6px; }
-  .brand-name { font-size: 16px; }
+  #hud { padding: 10px 8px; gap: 4px; }
+  .hud-right { gap: 4px; }
+  .brand { gap: 10px; }
   .chip { padding: 5px 9px; }
   .panel, #roster { top: 70px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 72vh; padding: 14px; }
   #dock { left: 8px; right: 8px; bottom: 8px; transform: none; max-width: none; padding: 8px; gap: 8px; border-radius: 16px; }
   #rack { min-height: 92px; gap: 6px; padding: 14px 0; }
+  #dock { --rack-h: 64px; }
   #rack .tile { width: 44px; height: 64px; }
   #rack .tile .face { font-size: 27px; }
-  .boneyard { width: 50px; height: 58px; }
+  .boneyard, .send-btn, .rack-tools .icon-btn { width: 50px; }
   #dock.open #rack { max-height: calc(62vh - 140px); }
-  .send-btn { height: 58px; padding: 0 16px; }
   .ready-btn { min-width: 0; flex: 1; height: 48px; }
   .place-bar { gap: 5px; padding: 6px 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
   .bar-btn { padding: 8px 12px; min-height: 36px; }
-  #board { padding: 118px 10px 220px; gap: 18px 14px; }
+  #board { padding: 132px 10px 220px; gap: 18px 14px; }
   .set { padding: 9px 9px 46px; }
-  .turn-pill { top: 62px; padding: 8px 14px; font-size: var(--fs-base); }
+  .turn-pill { top: 82px; padding: 8px 14px; font-size: var(--fs-base); }
 }
 
 /* Player profile, switches and about (from Dominosito) */
@@ -486,8 +489,15 @@ button.avatar:hover { background: rgba(255, 255, 255, 0.16); }
   bottom: 8px;
 }
 #dock.open #dock-actions { grid-area: actions; }
-#dock.open .rack-tools { grid-area: tools; flex-direction: row; }
+#dock.open .rack-tools { grid-area: tools; }
 #dock.open #send { grid-area: send; }
+#dock.open #rack .tile.selected {
+  transform: none;
+  box-shadow:
+    0 4px 0 #9b9482,
+    0 0 0 2px var(--gold),
+    0 6px 12px rgba(0, 0, 0, 0.45);
+}
 #dock.open #rack {
   grid-area: rack; align-self: stretch; flex: none;
   flex-wrap: wrap; overflow-x: hidden; overflow-y: auto;
