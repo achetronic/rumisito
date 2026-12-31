@@ -247,48 +247,13 @@ export function createView(handlers) {
   for (const [name, button] of RACK_MODES) {
     button.addEventListener('click', () => handlers.onRackMode(name));
   }
-  let handlePointerTap = false;
   rackHandle.addEventListener('click', () => {
-    if (handlePointerTap) {
-      handlePointerTap = false;
-      return;
-    }
     drawerOpen = !drawerOpen;
     if (lastState) render(lastState);
   });
   rackDim.addEventListener('click', () => {
     drawerOpen = false;
     if (lastState) render(lastState);
-  });
-  rackHandle.addEventListener('pointerdown', (event) => {
-    if (event.button !== undefined && event.button !== 0) return;
-    if (typeof window === 'undefined') return;
-    const startY = event.clientY;
-    let moved = false;
-    const onMove = (moveEvent) => {
-      const dy = moveEvent.clientY - startY;
-      if (!moved && Math.abs(dy) < 6) return;
-      moved = true;
-      const offset = Math.max(-48, Math.min(0, dy));
-      dock.style.transform = `translateX(-50%) translateY(${offset}px)`;
-    };
-    const onUp = (upEvent) => {
-      window.removeEventListener('pointermove', onMove);
-      window.removeEventListener('pointerup', onUp);
-      window.removeEventListener('pointercancel', onUp);
-      dock.style.transform = '';
-      const dy = upEvent.clientY - startY;
-      if (moved && dy < -22) drawerOpen = true;
-      else if (moved && dy > 22) drawerOpen = false;
-      else if (!moved) {
-        drawerOpen = !drawerOpen;
-        handlePointerTap = true;
-      }
-      if (lastState) render(lastState);
-    };
-    window.addEventListener('pointermove', onMove, { passive: true });
-    window.addEventListener('pointerup', onUp);
-    window.addEventListener('pointercancel', onUp);
   });
   aboutButton.addEventListener('click', () => {
     aboutOpen = true;

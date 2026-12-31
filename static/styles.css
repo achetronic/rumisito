@@ -198,6 +198,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
 #dock {
   --rack-h: 72px;
+  --dock-btn-w: 58px;
   position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 22;
   max-width: calc(100vw - 20px);
   display: flex; align-items: center; gap: 12px;
@@ -209,7 +210,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .boneyard {
   position: relative;
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
-  width: 58px; height: var(--rack-h); padding: 6px 4px 4px;
+  width: var(--dock-btn-w); height: var(--rack-h); padding: 6px 4px 4px;
   background: rgba(255, 255, 255, 0.05); border-radius: 12px;
   flex-shrink: 0;
 }
@@ -235,7 +236,10 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   scrollbar-width: none;
 }
 #rack::-webkit-scrollbar { display: none; }
-.rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
+.rack-tools {
+  display: flex; flex-direction: column; justify-content: space-between;
+  gap: 6px; flex-shrink: 0; height: var(--rack-h);
+}
 .icon-rainbow {
   display: block; width: 22px; height: 22px; border-radius: 50%;
   background:
@@ -252,7 +256,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   font: 700 14px/1 Arial, Helvetica, sans-serif; letter-spacing: -0.4px;
   box-sizing: border-box;
 }
-.rack-tools .icon-btn { width: 34px; height: 34px; font-size: 15px; }
+.rack-tools .icon-btn { width: var(--dock-btn-w); height: calc((var(--rack-h) - 6px) / 2); font-size: 15px; }
 .rack-tools .icon-btn.active { background: rgba(242, 184, 75, 0.22); color: var(--gold); }
 #rack .tile { width: 50px; height: 72px; flex: 0 0 auto; }
 #rack .tile .face { font-size: 31px; }
@@ -265,7 +269,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   transition: none;
   box-shadow: 0 10px 0 #9b9482, 0 18px 28px rgba(0, 0, 0, 0.55);
 }
-.send-btn { display: grid; place-items: center; width: 58px; height: var(--rack-h); padding: 0; border-radius: 14px; flex-shrink: 0; }
+.send-btn { display: grid; place-items: center; width: var(--dock-btn-w); height: var(--rack-h); padding: 0; border-radius: 14px; flex-shrink: 0; }
 .ready-btn { min-width: 240px; height: 52px; padding: 0 24px; font-size: var(--fs-lg); letter-spacing: 0.06em; border-radius: 14px; }
 .send-btn svg { width: 24px; height: 24px; fill: currentColor; display: block; }
 
@@ -390,10 +394,9 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   .panel, #roster { top: 70px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 72vh; padding: 14px; }
   #dock { left: 8px; right: 8px; bottom: 8px; transform: none; max-width: none; padding: 8px; gap: 8px; border-radius: 16px; }
   #rack { min-height: 92px; gap: 6px; padding: 14px 0; }
-  #dock { --rack-h: 64px; }
+  #dock { --rack-h: 64px; --dock-btn-w: 50px; }
   #rack .tile { width: 44px; height: 64px; }
   #rack .tile .face { font-size: 27px; }
-  .boneyard, .send-btn, .rack-tools .icon-btn { width: 50px; }
   #dock.open #rack { max-height: calc(62vh - 140px); }
   .ready-btn { min-width: 0; flex: 1; height: 48px; }
   .place-bar { gap: 5px; padding: 6px 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
