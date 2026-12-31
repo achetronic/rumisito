@@ -218,9 +218,11 @@ assert.equal(el('panel-title').textContent, 'Settings', 'switching back restores
 
 // Rack mode selector in the player tab.
 el('tab-player').click();
-assert.match(el('rack-scroll').className, /active/, 'scroll rack mode is the default on a wide screen');
+assert.match(el('rack-drawer').className, /active/, 'drawer is the default rack mode');
+el('rack-scroll').click();
+assert.match(el('rack-scroll').className, /active/, 'scroll rack mode can be selected');
 el('rack-drawer').click();
-assert.match(el('rack-drawer').className, /active/, 'drawer rack mode can be selected');
+assert.match(el('rack-drawer').className, /active/, 'drawer rack mode can be selected again');
 assert.match(el('rack-scroll').className, /^seg$/, 'the other mode loses the active class');
 
 // Rules tab holds only the turn timer switch.
