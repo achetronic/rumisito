@@ -550,13 +550,16 @@ export function createView(handlers) {
 
     const hasSelection = state.selection.size > 0;
     const rackSelected = state.working.rack.some((tile) => state.selection.has(tile.id));
+    const usesRackTile = state.working.sets.some((set) =>
+      set.tiles.some((tile) => !state.originalTableIds.has(tile.id)),
+    );
     const locked = !yourTurn;
     buttons.newSet.disabled = locked || !hasSelection;
     buttons.auto.disabled = locked || (state.working.sets.length === 0 && !rackSelected);
     buttons.undo.disabled = locked || state.history.length === 0;
     buttons.cancel.disabled = locked || state.history.length === 0;
     buttons.toRack.disabled = locked || !hasSelection;
-    buttons.send.disabled = locked || !rackSelected;
+    buttons.send.disabled = locked || !usesRackTile;
     buttons.draw.disabled = locked;
 
     curtain.hidden = !state.curtain;

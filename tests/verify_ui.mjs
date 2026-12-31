@@ -249,10 +249,12 @@ el('new-set').click();
 assert.equal(el('board').children.length, 1, 'a new set appears on the table');
 assert.equal(el('rack').children.length, 13, 'the tile leaves the rack');
 assert.match(el('board').children[0].className, /draft/, 'the set is marked as a draft');
+assert.equal(el('send').disabled, false, 'Play stays enabled once a rack tile is on the table');
 el('board').children[0].children[0].click();
 el('to-rack').click();
 assert.equal(el('board').children.length, 0, 'the empty draft set disappears');
 assert.equal(el('rack').children.length, 14, 'the tile returns to the rack');
+assert.equal(el('send').disabled, true, 'Play disables again when no rack tile is on the table');
 
 // Undo and cancel restore working changes.
 el('rack').children[0].click();
@@ -270,6 +272,7 @@ assert.equal(el('board').children.length, 0, 'cancel restores the turn snapshot'
 el('rack').children[0].click();
 el('rack').children[1].click();
 el('new-set').click();
+assert.equal(el('send').disabled, false, 'Play is enabled after building the sets without reselecting');
 el('send').click();
 assert.match(el('toast').textContent, /valid|30/i, 'the host rejects an invalid meld');
 assert.equal(el('toast').classList.contains('hidden'), false, 'the rejection shows as a toast');

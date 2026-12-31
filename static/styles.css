@@ -207,8 +207,9 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   font-size: var(--fs-sm); font-weight: 800; color: var(--gold); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.rack-wrap { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+.rack-wrap { flex: 1 1 auto; display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
 #rack {
+  flex: 1 1 auto; min-width: 0;
   display: flex; gap: 8px; overflow-x: auto; align-items: flex-end;
   min-height: 92px; padding-top: 14px; padding-bottom: 2px;
   touch-action: pan-x; overscroll-behavior-x: contain;
@@ -370,7 +371,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   #rack .tile .face { font-size: 27px; }
   .boneyard { width: 50px; height: 58px; }
   .send-btn { height: 58px; padding: 0 16px; }
-  .place-bar { bottom: 112px; gap: 5px; padding: 6px 8px; overflow-x: auto; }
+  .place-bar { top: 76px; gap: 5px; padding: 6px 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
   .bar-btn { padding: 8px 12px; min-height: 36px; }
   #board { padding: 118px 10px 220px; gap: 18px 14px; }
   .turn-pill { top: 62px; padding: 8px 14px; font-size: var(--fs-base); }
