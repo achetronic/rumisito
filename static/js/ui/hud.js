@@ -23,6 +23,8 @@ export function createHud({ onSettings, onRoster }) {
   function render(state) {
     const snap = state.snap;
     const inGame = Boolean(snap?.started);
+    const showRoster = Boolean(snap && (snap.started || snap.ended));
+    rosterButton.classList.toggle('hidden', !showRoster);
     const yourTurn = Boolean(inGame && !snap.ended && snap.turn === snap.you && !state.curtain);
     turnPill.classList.toggle('hidden', !inGame || snap.ended);
     if (!inGame || snap.ended) return;

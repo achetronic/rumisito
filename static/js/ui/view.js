@@ -9,12 +9,14 @@ import { createSummary } from './summary.js';
 import { createHud } from './hud.js';
 import { createDock } from './dock.js';
 import { createCurtain } from './curtain.js';
+import { initSplash } from './splash.js';
 
 export function createView(handlers) {
   let lastState = null;
   let langShown = '';
   const getState = () => lastState;
 
+  initSplash();
   const toast = createToast();
   const board = createBoard();
   const drag = createDrag({ board, handlers, getState });
@@ -57,6 +59,7 @@ export function createView(handlers) {
       langShown = getLang();
       labels();
     }
+    if (!(state.snap && (state.snap.started || state.snap.ended))) roster.close();
     settings.render(state);
     about.render();
     roster.render(state);
