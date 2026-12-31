@@ -135,7 +135,8 @@ export function createView(handlers) {
     buttons.undo.setAttribute('aria-label', t('dock.undo'));
     buttons.cancel.setAttribute('title', t('dock.cancel'));
     buttons.cancel.setAttribute('aria-label', t('dock.cancel'));
-    buttons.send.textContent = t('dock.send');
+    buttons.send.setAttribute('title', t('dock.send'));
+    buttons.send.setAttribute('aria-label', t('dock.send'));
     buttons.draw.setAttribute('title', t('dock.draw'));
     buttons.draw.setAttribute('aria-label', t('dock.draw'));
     curtainOk.textContent = t('game.ready');

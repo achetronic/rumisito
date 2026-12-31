@@ -197,7 +197,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 #dock {
   position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%); z-index: 22;
   max-width: calc(100vw - 20px);
-  display: flex; align-items: flex-end; gap: 12px;
+  display: flex; align-items: center; gap: 12px;
   padding: 8px 14px; border-radius: 18px;
   background: var(--glass); backdrop-filter: blur(12px);
   box-shadow: 0 10px 30px rgba(0, 0, 0, 0.4);
@@ -261,7 +261,8 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   transition: none;
   box-shadow: 0 10px 0 #9b9482, 0 18px 28px rgba(0, 0, 0, 0.55);
 }
-.send-btn { height: 64px; padding: 0 22px; border-radius: 14px; font-size: var(--fs-lg); flex-shrink: 0; }
+.send-btn { display: grid; place-items: center; height: 64px; padding: 0 24px; border-radius: 14px; flex-shrink: 0; }
+.send-btn svg { width: 26px; height: 26px; fill: currentColor; display: block; transform: rotate(-35deg); }
 
 /* Toast */
 #toast {
