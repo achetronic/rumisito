@@ -357,6 +357,16 @@ export class RoomEngine {
     return best;
   }
 
+  resetRound() {
+    this.round.scores = this.players.map(() => 0);
+    this.round.wins = this.players.map(() => 0);
+    this.round.history = [];
+    this.lastGame = null;
+    this.started = false;
+    this.readies = this.players.map(() => false);
+    this.touch();
+  }
+
   endGame(winnerIdx) {
     this.started = false;
     this.turnEndsAt = 0;

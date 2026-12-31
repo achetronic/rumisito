@@ -165,6 +165,7 @@ const ids = [
   'summary-title',
   'summary-scores',
   'summary-again',
+  'summary-reset',
   'summary-close',
 ];
 
@@ -328,7 +329,8 @@ assert.notEqual(el('curtain-name').textContent, beforeTurn, 'the next player is 
 // Roster with scores.
 el('roster-btn').click();
 assert.equal(el('roster').classList.contains('hidden'), false, 'the roster opens');
-assert.equal(el('roster-content').children.length, 2, 'the roster lists both players');
+const rosterItems = el('roster-content').children.filter((child) => child.className.includes('roster-item'));
+assert.equal(rosterItems.length, 2, 'the roster lists both players');
 const rosterText = (node) => [node.textContent, ...node.children.map(rosterText)].join(' ');
 assert.match(rosterText(el('roster-content')), /30 to open/, 'the roster shows who still needs the first meld');
 

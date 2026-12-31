@@ -36,7 +36,7 @@ No telemetry or analytics today. If added later, it will only count how many peo
 make test
 ```
 
-Each area has its own target: `test-engine`, `test-arrange`, `test-crypto`, `test-session`, `test-game` and `test-ui`.
+Each area has its own target: `test-engine`, `test-arrange`, `test-crypto`, `test-session`, `test-game`, `test-pwa` and `test-ui`.
 
 ## Publishing
 
