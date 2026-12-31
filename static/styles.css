@@ -1,9 +1,9 @@
 :root {
   --hud-h: 68px;
-  --bg-a: #184a34;
-  --bg-b: #0a1d15;
-  --glass: rgba(9, 17, 13, 0.9);
-  --panel: rgba(10, 18, 14, 0.97);
+  --bg-a: #1d4e7d;
+  --bg-b: #08192b;
+  --glass: rgba(8, 15, 24, 0.9);
+  --panel: rgba(9, 16, 25, 0.97);
   --gold: #f2b84b;
   --ivory: #f7f2e6;
   --ink: #161917;
@@ -36,13 +36,7 @@ html, body {
 .brand { display: inline-flex; align-items: center; gap: 14px; }
 .brand-logo { height: 48px; width: auto; display: block; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.35)); }
 .brand-name { font-size: 21px; font-weight: 800; letter-spacing: 0.01em; color: var(--ivory); }
-.hud-center { display: flex; align-items: center; gap: 8px; min-width: 0; }
 .hud-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-.chip {
-  padding: 6px 11px; border-radius: 999px; background: rgba(255, 255, 255, 0.07);
-  color: var(--muted); font-size: var(--fs-sm); font-weight: 600; white-space: nowrap;
-}
-.chip:empty { display: none; }
 
 /* Panels */
 .panel {
@@ -71,7 +65,7 @@ html, body {
   padding: 8px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--muted);
   font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer;
 }
-.tab.active { background: #1e3128; color: #fff; }
+.tab.active { background: #1b3149; color: #fff; }
 .seg.active { background: var(--gold); color: var(--ink); font-weight: 700; }
 
 /* Controls */
@@ -133,7 +127,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   position: fixed; top: calc(var(--hud-h) + 30px); left: 50%; transform: translateX(-50%); z-index: 24;
   display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 20px);
   padding: 10px 20px 10px 16px; border-radius: 14px;
-  background: rgba(10, 19, 15, 0.92); backdrop-filter: blur(10px);
+  background: rgba(9, 16, 25, 0.92); backdrop-filter: blur(10px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
   color: #dfe8e3; font-size: var(--fs-lg); font-weight: 700; letter-spacing: 0.01em; line-height: 1.1;
 }
@@ -145,7 +139,10 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .turn-pill.my-turn { color: var(--gold); }
 
 /* Board: a pan and zoom canvas holding the sets */
-#board { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
+#board {
+  position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab;
+  background: radial-gradient(circle at 50% 42%, var(--bg-a), var(--bg-b));
+}
 #board.panning { cursor: grabbing; }
 #board-canvas {
   position: absolute; top: 0; left: 0; min-width: 100%; min-height: 100%;
@@ -153,13 +150,16 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   padding: calc(var(--hud-h) + 78px) 22px 240px;
   transform-origin: 0 0;
   will-change: transform;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  background-size: 88px 88px;
 }
-#board-hint { margin: 40px auto 0; }
 .set {
   position: relative;
   display: flex; gap: 5px; align-items: center;
   padding: 10px 10px 42px; border-radius: 14px;
-  background: rgba(5, 12, 9, 0.34);
+  background: rgba(4, 10, 18, 0.34);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 4px 10px rgba(0, 0, 0, 0.18);
 }
 .set::after {
@@ -185,7 +185,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   display: flex; align-items: center; gap: 6px;
   max-width: calc(100vw - 20px);
   padding: 7px 10px; border-radius: 999px;
-  background: rgba(10, 19, 15, 0.92); backdrop-filter: blur(10px);
+  background: rgba(9, 16, 25, 0.92); backdrop-filter: blur(10px);
   box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
 }
 .bar-btn {
@@ -285,18 +285,18 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 #curtain {
   position: fixed; inset: 0; z-index: 40;
   display: grid; place-content: center; justify-items: center; gap: 16px;
-  padding: 24px; background: rgba(5, 11, 8, 0.97); text-align: center;
+  padding: 24px; background: rgba(5, 10, 18, 0.97); text-align: center;
 }
 #curtain-name { margin: 0; font-size: 22px; font-weight: 700; }
 
 /* Summary modal */
 .modal {
   position: fixed; inset: 0; z-index: 45; display: grid; place-items: center; padding: 16px;
-  background: rgba(5, 11, 8, 0.68); backdrop-filter: blur(6px);
+  background: rgba(5, 10, 18, 0.68); backdrop-filter: blur(6px);
 }
 .modal-card {
   width: 340px; max-width: 100%; padding: 20px; border-radius: 18px;
-  background: rgba(12, 22, 17, 0.98); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+  background: rgba(10, 17, 27, 0.98); box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
   display: flex; flex-direction: column; gap: 16px;
 }
 .modal-title { font-size: var(--fs-xl); font-weight: 800; color: var(--gold); text-align: center; }
@@ -390,7 +390,6 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   #hud { padding: 10px 8px; gap: 4px; }
   .hud-right { gap: 4px; }
   .brand { gap: 10px; }
-  .chip { padding: 5px 9px; }
   .panel, #roster { top: 70px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 72vh; padding: 14px; }
   #dock { left: 8px; right: 8px; bottom: 8px; transform: none; max-width: none; padding: 8px; gap: 8px; border-radius: 16px; }
   #rack { min-height: 92px; gap: 6px; padding: 14px 0; }
@@ -474,7 +473,7 @@ button.avatar:hover { background: rgba(255, 255, 255, 0.16); }
 
 #rack-dim {
   position: fixed; inset: 0; z-index: 19;
-  background: rgba(5, 11, 8, 0.5);
+  background: rgba(5, 10, 18, 0.42);
 }
 
 #dock.drawer-mode { padding-top: 28px; }

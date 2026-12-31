@@ -3,7 +3,7 @@ import { moveTile } from './rack.js';
 import { generateRoomCode } from './crypto.js';
 import { saveAvatar, saveName, storedAvatar, storedName } from './profile.js';
 import { detectLang, getLang, setLang, t } from './i18n.js';
-import { createView } from './ui.js';
+import { createView } from './ui/view.js';
 
 setLang(detectLang());
 
@@ -231,6 +231,11 @@ const handlers = {
   },
   onCloseSummary() {
     state.showSummary = false;
+    view.render(state);
+  },
+  onResetMatch() {
+    state.showSummary = false;
+    session.resetMatch();
     view.render(state);
   },
   onName(name) {

@@ -2,8 +2,8 @@
   "id": "./",
   "name": "Rumisito",
   "short_name": "Rumisito",
-  "description": "Rummy de fichas P2P para 2-4 jugadores. Sin anuncios, sin registro, nada más.",
-  "lang": "es",
+  "description": "Tile rummy P2P for 2-4 players. No ads, no sign-up, nothing else.",
+  "lang": "en",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
@@ -11,8 +11,8 @@
   "categories": [
     "games"
   ],
-  "background_color": "#0a1d15",
-  "theme_color": "#0a1d15",
+  "background_color": "#08192b",
+  "theme_color": "#08192b",
   "icons": [
     {
       "src": "img/icon-192.png",

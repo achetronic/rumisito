@@ -228,6 +228,14 @@ export class RoomSession {
     this.setConn('conn.offline', 'idle');
   }
 
+  resetMatch() {
+    if (this.role !== 'host') return false;
+    this.engine.resetRound();
+    if (this.offline) this.emitLocal();
+    else this.broadcast();
+    return true;
+  }
+
   setTimer(seconds) {
     if (this.role !== 'host' || this.offline) return;
     this.engine.setTurnTimer(seconds);

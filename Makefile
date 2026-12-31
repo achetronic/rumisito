@@ -44,6 +44,10 @@ test-session: ## Run the room session checks.
 test-game: ## Run the full game loop checks.
 	node tests/verify_game.mjs
 
+.PHONY: test-pwa
+test-pwa: ## Run the manifest and icon checks.
+	node tests/verify_pwa.mjs
+
 .PHONY: test-ui
 test-ui: ## Run the table UI checks.
 	node tests/verify_ui.mjs

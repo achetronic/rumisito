@@ -5,7 +5,10 @@
   <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no" />
   <meta name="description" content="Tile rummy P2P for 2-4 players. No ads, no sign-up, nothing else." />
   <meta name="color-scheme" content="dark" />
-  <meta name="theme-color" content="#0a1d15" />
+  <meta name="theme-color" content="#08192b" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Rumisito</title>
   <link rel="icon" type="image/png" href="img/favicon.png" />
   <link rel="apple-touch-icon" href="img/icon-192.png" />
@@ -127,9 +130,7 @@
   </div>
 
   <section id="board" aria-label="Table">
-    <div id="board-canvas">
-      <p id="board-hint" class="hint">Create a room or join one to play.</p>
-    </div>
+    <div id="board-canvas"></div>
   </section>
 
 
@@ -205,6 +206,7 @@
       <div id="summary-scores" class="summary-table"></div>
       <div class="modal-actions">
         <button id="summary-again" type="button" class="primary full">New game</button>
+        <button id="summary-reset" type="button" class="ghost full">Reset score</button>
         <button id="summary-close" type="button" class="ghost full">Close</button>
       </div>
     </div>
