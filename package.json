@@ -4,6 +4,6 @@
   "type": "module",
   "description": "Tile rummy P2P for 2-4 players. No ads, no sign-up, nothing else.",
   "scripts": {
-    "test": "node tests/verify_engine.mjs && node tests/verify_arrange.mjs"
+    "test": "node tests/verify_engine.mjs && node tests/verify_arrange.mjs && node tests/verify_crypto.mjs && node tests/verify_session.mjs && node tests/verify_game.mjs"
   }
 }

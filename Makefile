@@ -25,3 +25,15 @@ test-engine: ## Run the rules engine checks.
 .PHONY: test-arrange
 test-arrange: ## Run the table arrangement checks.
 	node tests/verify_arrange.mjs
+
+.PHONY: test-crypto
+test-crypto: ## Run the room encryption checks.
+	node tests/verify_crypto.mjs
+
+.PHONY: test-session
+test-session: ## Run the room session checks.
+	node tests/verify_session.mjs
+
+.PHONY: test-game
+test-game: ## Run the full game loop checks.
+	node tests/verify_game.mjs
