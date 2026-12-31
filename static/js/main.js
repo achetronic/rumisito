@@ -7,6 +7,13 @@ import { createView } from './ui.js';
 
 setLang(detectLang());
 
+function storedRackMode() {
+  const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('rumisito_rack_mode') : null;
+  if (stored === 'scroll' || stored === 'drawer') return stored;
+  const narrow = typeof window !== 'undefined' && window.innerWidth <= 720;
+  return narrow ? 'drawer' : 'scroll';
+}
+
 const state = {
   name: storedName(),
   avatar: storedAvatar(),
@@ -19,6 +26,7 @@ const state = {
   local: false,
   mode: 'online',
   localPlayers: 2,
+  rackMode: storedRackMode(),
   rules: { timerOn: false, timerSeconds: '60' },
   snap: null,
   working: { sets: [], rack: [] },
@@ -210,6 +218,12 @@ const handlers = {
   },
   onReady() {
     session.sendReady();
+  },
+  onRackMode(mode) {
+    if (mode !== 'scroll' && mode !== 'drawer') return;
+    state.rackMode = mode;
+    if (typeof localStorage !== 'undefined') localStorage.setItem('rumisito_rack_mode', mode);
+    view.render(state);
   },
   onAgain() {
     state.showSummary = false;

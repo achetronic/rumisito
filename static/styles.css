@@ -456,3 +456,39 @@ button.avatar:hover { background: rgba(255, 255, 255, 0.16); }
 }
 .about-link svg { width: 20px; height: 20px; fill: currentColor; }
 .about-link:hover { background: rgba(255, 255, 255, 0.14); }
+
+/* Rack handle and Android-style drawer */
+.rack-handle {
+  position: absolute; top: -20px; left: 0; right: 0; height: 26px;
+  display: grid; place-items: center; cursor: grab;
+  touch-action: none;
+}
+.rack-handle .rack-grip {
+  width: 46px; height: 5px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+  transition: background 0.15s ease, transform 0.15s ease;
+}
+.rack-handle:hover .rack-grip { background: rgba(255, 255, 255, 0.45); }
+.rack-handle.open .rack-grip { transform: rotate(180deg); background: var(--gold); }
+
+#rack-dim {
+  position: fixed; inset: 0; z-index: 19;
+  background: rgba(5, 11, 8, 0.5);
+}
+
+#dock.open {
+  flex-direction: column; align-items: stretch; gap: 8px;
+  max-height: 62vh; width: min(760px, calc(100vw - 16px));
+  bottom: 8px;
+}
+#dock.open .dock-actions, #dock.open #send { display: none; }
+#dock.open #rack {
+  flex-wrap: wrap; overflow-x: hidden; overflow-y: auto;
+  align-items: flex-start; align-content: flex-start;
+  max-height: calc(62vh - 110px); gap: 8px 6px;
+  touch-action: pan-y;
+}
+#dock.open .rack-tools { order: 0; flex-direction: row; align-self: flex-end; }
+#dock.open .rack-wrap { flex-direction: column; align-items: stretch; gap: 8px; }
+#dock.open .rack-tools .icon-btn { width: 40px; height: 34px; }

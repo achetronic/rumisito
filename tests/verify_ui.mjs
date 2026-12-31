@@ -114,6 +114,12 @@ const ids = [
   'local-block',
   'local-note',
   'local-players-label',
+  'rack-label',
+  'rack-seg',
+  'rack-scroll',
+  'rack-drawer',
+  'rack-handle',
+  'rack-dim',
   'players-seg',
   'players-2',
   'players-3',
@@ -202,6 +208,13 @@ assert.equal(el('panel-title').textContent, 'Ajustes', 'the language switch tran
 el('lang-en').click();
 assert.equal(el('panel-title').textContent, 'Settings', 'switching back restores English');
 
+// Rack mode selector in the player tab.
+el('tab-player').click();
+assert.match(el('rack-scroll').className, /active/, 'scroll rack mode is the default on a wide screen');
+el('rack-drawer').click();
+assert.match(el('rack-drawer').className, /active/, 'drawer rack mode can be selected');
+assert.match(el('rack-scroll').className, /^seg$/, 'the other mode loses the active class');
+
 // Rules tab holds only the turn timer switch.
 el('tab-rules').click();
 assert.equal(el('panel-rules').classList.contains('hidden'), false, 'the rules tab opens its panel');
@@ -235,6 +248,15 @@ assert.match(el('pool-count').textContent, /^\d+$/, 'the pool count sits on the 
 
 el('curtain-ok').click();
 assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
+
+// Drawer mode: handle shows, tap opens the drawer, tap again closes it.
+assert.equal(el('rack-handle').classList.contains('hidden'), false, 'the rack handle shows in drawer mode');
+assert.equal(el('rack-dim').classList.contains('hidden'), true, 'the backdrop starts hidden');
+el('rack-handle').click();
+assert.equal(el('dock').classList.contains('open'), true, 'tapping the handle opens the drawer');
+assert.equal(el('rack-dim').classList.contains('hidden'), false, 'the backdrop shows behind the drawer');
+el('rack-handle').click();
+assert.equal(el('dock').classList.contains('open'), false, 'tapping again closes the drawer');
 
 // Rack reorder helpers.
 {

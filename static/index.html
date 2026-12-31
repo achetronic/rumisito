@@ -81,6 +81,15 @@
           </div>
         </div>
       </div>
+      <div class="panel-section">
+        <div class="field-block">
+          <span class="field-label" id="rack-label">Rack</span>
+          <div class="segmented" id="rack-seg" role="group">
+            <button type="button" id="rack-scroll" class="seg active">Scroll</button>
+            <button type="button" id="rack-drawer" class="seg">Drawer</button>
+          </div>
+        </div>
+      </div>
     </section>
 
     <section class="tab-panel hidden" id="panel-rules">
@@ -118,7 +127,12 @@
   </section>
 
 
+  <div id="rack-dim" class="rack-dim hidden"></div>
+
   <footer id="dock" class="hidden" aria-label="Your rack">
+    <div id="rack-handle" class="rack-handle hidden" role="button" tabindex="0" aria-label="Expand rack">
+      <span class="rack-grip"></span>
+    </div>
     <button id="ready-btn" type="button" class="primary ready-btn hidden">Ready</button>
     <div id="place-bar" class="place-bar hidden" role="toolbar">
       <button id="new-set" type="button" class="bar-btn">＋ New set</button>

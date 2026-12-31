@@ -1,5 +1,5 @@
 import { getLang, t } from './i18n.js';
-import { moveTile, slotForX } from './rack.js';
+import { slotForPoint, slotForX } from './rack.js';
 
 const COLOR_NAMES = ['black', 'blue', 'orange', 'red'];
 const EMOJIS = ['🐶', '🐱', '🦊', '🐼', '🐨', '🦁', '🐸', '🐵', '🐙', '🦄', '🐝', '🦖', '⭐', '🌈', '🍀', '🔥', '🎲', '🎯', '🧩', '♠️', '♥️', '♦️', '♣️', '👾', '🤖', '👻', '😎', '🤓', '🧠', '🦉', '🐢', '🐳'];
@@ -48,6 +48,10 @@ export function createView(handlers) {
     ['online', $('mode-online')],
     ['local', $('mode-local')],
   ];
+  const RACK_MODES = [
+    ['scroll', $('rack-scroll')],
+    ['drawer', $('rack-drawer')],
+  ];
   const PLAYERS = [
     [2, $('players-2')],
     [3, $('players-3')],
@@ -68,6 +72,9 @@ export function createView(handlers) {
   const nameInput = $('name');
   const playerHint = $('player-hint');
   const emojiPicker = $('emoji-picker');
+  const rackLabel = $('rack-label');
+  const rackHandle = $('rack-handle');
+  const rackDim = $('rack-dim');
   const langLabel = $('lang-label');
   const timerLabel = $('timer-label');
   const timerOn = $('timer-on');
@@ -118,6 +125,7 @@ export function createView(handlers) {
   let rosterOpen = false;
   let aboutOpen = false;
   let emojiOpen = false;
+  let drawerOpen = false;
   let langShown = '';
   let toastTimer = null;
   let lastState = null;
@@ -135,6 +143,10 @@ export function createView(handlers) {
     nameInput.placeholder = t('player.name');
     playerHint.textContent = t('player.hint');
     langLabel.textContent = t('player.lang');
+    rackLabel.textContent = t('player.rack');
+    RACK_MODES[0][1].textContent = t('player.rackScroll');
+    RACK_MODES[1][1].textContent = t('player.rackDrawer');
+    rackHandle.setAttribute('aria-label', t('rack.handle'));
     timerLabel.textContent = t('rules.turnTimer');
     turnSeconds.placeholder = t('rules.turnSeconds');
     aboutButton.textContent = t('about.title');
@@ -232,6 +244,52 @@ export function createView(handlers) {
     button.addEventListener('click', () => handlers.onLocalPlayers(count));
   }
   readyButton.addEventListener('click', () => handlers.onReady());
+  for (const [name, button] of RACK_MODES) {
+    button.addEventListener('click', () => handlers.onRackMode(name));
+  }
+  let handlePointerTap = false;
+  rackHandle.addEventListener('click', () => {
+    if (handlePointerTap) {
+      handlePointerTap = false;
+      return;
+    }
+    drawerOpen = !drawerOpen;
+    if (lastState) render(lastState);
+  });
+  rackDim.addEventListener('click', () => {
+    drawerOpen = false;
+    if (lastState) render(lastState);
+  });
+  rackHandle.addEventListener('pointerdown', (event) => {
+    if (event.button !== undefined && event.button !== 0) return;
+    if (typeof window === 'undefined') return;
+    const startY = event.clientY;
+    let moved = false;
+    const onMove = (moveEvent) => {
+      const dy = moveEvent.clientY - startY;
+      if (!moved && Math.abs(dy) < 6) return;
+      moved = true;
+      const offset = Math.max(-48, Math.min(0, dy));
+      dock.style.transform = `translateX(-50%) translateY(${offset}px)`;
+    };
+    const onUp = (upEvent) => {
+      window.removeEventListener('pointermove', onMove);
+      window.removeEventListener('pointerup', onUp);
+      window.removeEventListener('pointercancel', onUp);
+      dock.style.transform = '';
+      const dy = upEvent.clientY - startY;
+      if (moved && dy < -22) drawerOpen = true;
+      else if (moved && dy > 22) drawerOpen = false;
+      else if (!moved) {
+        drawerOpen = !drawerOpen;
+        handlePointerTap = true;
+      }
+      if (lastState) render(lastState);
+    };
+    window.addEventListener('pointermove', onMove, { passive: true });
+    window.addEventListener('pointerup', onUp);
+    window.addEventListener('pointercancel', onUp);
+  });
   aboutButton.addEventListener('click', () => {
     aboutOpen = true;
     settingsOpen = false;
@@ -525,11 +583,15 @@ export function createView(handlers) {
         const container = findContainer(pendingX, pendingY);
         if (!container) return;
         const others = Array.from(container.children).filter((child) => child !== node && child.className.includes('tile'));
-        const centers = others.map((child) => {
-          const box = child.getBoundingClientRect();
-          return box.left + box.width / 2;
-        });
-        const slot = slotForX(centers, pendingX);
+        const slot = container === rack
+          ? slotForPoint(others.map((child) => {
+            const box = child.getBoundingClientRect();
+            return { x: box.left + box.width / 2, y: box.top + box.height / 2 };
+          }), pendingX, pendingY)
+          : slotForX(others.map((child) => {
+            const box = child.getBoundingClientRect();
+            return box.left + box.width / 2;
+          }), pendingX);
         const reference = others[slot] ?? null;
         if (node.parentElement !== container || node.nextSibling !== reference) container.insertBefore(node, reference);
       };
@@ -589,10 +651,13 @@ export function createView(handlers) {
     const snap = state.snap;
     const inGame = Boolean(snap?.started);
     const yourTurn = Boolean(inGame && !snap.ended && snap.turn === snap.you && !state.curtain);
+    if (!inGame) drawerOpen = false;
+    const drawerVisible = Boolean(inGame && state.rackMode === 'drawer' && drawerOpen);
 
     if (inGame) settingsOpen = false;
 
     for (const [name, button] of LANGS) button.className = `seg${name === state.lang ? ' active' : ''}`;
+    for (const [name, button] of RACK_MODES) button.className = `seg${name === state.rackMode ? ' active' : ''}`;
     lobbyStatus.textContent = t(state.statusKey, { room: state.room });
     connDot.className = `status-dot${state.connKind && state.connKind !== 'idle' ? ` ${state.connKind}` : ''}`;
     for (const [name, button] of MODES) button.className = `seg${name === state.mode ? ' active' : ''}`;
@@ -644,11 +709,15 @@ export function createView(handlers) {
       board.appendChild(boardHint);
     }
 
-    placeBar.classList.toggle('hidden', !inGame);
+    placeBar.classList.toggle('hidden', !inGame || drawerVisible);
 
     const lobbyPlayers = snap?.players?.length ?? 0;
     const waiting = Boolean(snap) && !snap.started && (state.local ? lobbyPlayers >= 1 : lobbyPlayers >= 2);
     readyButton.classList.toggle('hidden', !waiting);
+    dock.classList.toggle('open', drawerVisible);
+    rackDim.classList.toggle('hidden', !drawerVisible);
+    rackHandle.classList.toggle('hidden', !(inGame && state.rackMode === 'drawer'));
+    rackHandle.classList.toggle('open', drawerVisible);
     dock.classList.toggle('hidden', !inGame && !waiting);
     dockActions.classList.toggle('hidden', waiting || !inGame);
     rackWrap.classList.toggle('hidden', waiting || !inGame);
