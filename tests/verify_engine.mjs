@@ -101,6 +101,66 @@ assert.equal(tileValue(joker()), 30, 'a joker left on the rack scores 30');
   assert.deepEqual(result, { ok: false, error: 'meld-first' }, 'the table is off limits before the initial meld');
 }
 
+// A player without a meld can play next to an open table, as long as the table sets stay untouched.
+{
+  const table = run(0, 10, 11, 12);
+  const elevenA = tile(0, 11);
+  const elevenB = tile(1, 11);
+  const elevenC = tile(2, 11);
+  const engine = engineWith(2, {
+    table: [table],
+    racks: [
+      [],
+      [elevenA, elevenB, elevenC],
+    ],
+    meld: [0],
+  });
+  engine.turn = 1;
+  const result = play(engine, 1, [[elevenA, elevenB, elevenC], table.slice()]);
+  assert.equal(result.ok, true, 'a fresh meld of 33 points is accepted while the table is open');
+  assert.equal(engine.table.length, 2, 'the new set joins the table');
+  assert.equal(engine.snapshotFor(0).table[0][0].num, 11, 'the table keeps the order of sets submitted by the player');
+  assert.equal(engine.snapshotFor(0).table[1][0].num, 10, 'the second set follows in the same order');
+}
+{
+  const table = run(0, 10, 11, 12);
+  const blackThirteen = tile(0, 13);
+  const elevenA = tile(0, 11);
+  const elevenB = tile(1, 11);
+  const elevenC = tile(2, 11);
+  const engine = engineWith(2, {
+    table: [table],
+    racks: [[], [elevenA, elevenB, elevenC, blackThirteen]],
+    meld: [0],
+  });
+  engine.turn = 1;
+  const result = play(engine, 1, [
+    [elevenA, elevenB, elevenC],
+    [...table, blackThirteen],
+  ]);
+  assert.deepEqual(result, { ok: false, error: 'meld-first' }, 'extending a table set before the first meld is rejected');
+}
+{
+  const table = run(0, 6, 7, 8, 9);
+  const blackTen = tile(0, 10);
+  const blackEleven = tile(0, 11);
+  const elevenA = tile(0, 11);
+  const elevenB = tile(1, 11);
+  const elevenC = tile(2, 11);
+  const engine = engineWith(2, {
+    table: [table],
+    racks: [[], [blackTen, blackEleven, elevenA, elevenB, elevenC]],
+    meld: [0],
+  });
+  engine.turn = 1;
+  const result = play(engine, 1, [
+    [table[0], table[1], table[2]],
+    [table[3], blackTen, blackEleven],
+    [elevenA, elevenB, elevenC],
+  ]);
+  assert.deepEqual(result, { ok: false, error: 'meld-first' }, 'splitting a table set before the first meld is rejected');
+}
+
 // Manipulation
 {
   const table = [run(0, 4), run(1, 4), run(2, 4), run(3, 4)];

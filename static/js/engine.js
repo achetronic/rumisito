@@ -270,7 +270,7 @@ export class RoomEngine {
     }
     if (resolvedSets.some((tiles) => !isValidSet(tiles))) return 'bad-set';
 
-    if (!player.hasMeld && [...seen].some((id) => tableIds.has(id))) return 'meld-first';
+    if (!player.hasMeld && this.touchedTable(resolvedSets, tableIds)) return 'meld-first';
     for (const id of tableIds) if (!seen.has(id)) return 'table-tile-removed';
     const fromRack = [...seen].filter((id) => !tableIds.has(id));
     if (fromRack.length === 0) return 'no-rack-tile';
@@ -280,6 +280,17 @@ export class RoomEngine {
       if (points === null || points < INITIAL_MELD_MIN) return 'meld-too-small';
     }
     return null;
+  }
+
+  touchedTable(resolvedSets, tableIds) {
+    const signature = (tiles) => tiles.map((tile) => tile.id).sort((a, b) => a - b).join(',');
+    const remaining = resolvedSets.map(signature);
+    for (const set of this.table) {
+      const at = remaining.indexOf(signature(set));
+      if (at === -1) return true;
+      remaining.splice(at, 1);
+    }
+    return remaining.some((sig) => sig.split(',').some((id) => tableIds.has(Number(id))));
   }
 
   applyDraw(playerIdx) {

@@ -369,10 +369,99 @@ export function createView(handlers) {
     return { rack: rackTiles, sets };
   }
 
+  function attachSetDrag(box) {
+    if (typeof box.getBoundingClientRect !== 'function' || typeof window === 'undefined') return;
+    box.addEventListener('pointerdown', (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const snap = lastState?.snap;
+      if (!snap?.started || snap.ended || snap.turn !== snap.you || lastState.curtain) return;
+      const rect = box.getBoundingClientRect();
+      const offsetX = event.clientX - rect.left;
+      const offsetY = event.clientY - rect.top;
+      const startX = event.clientX;
+      const startY = event.clientY;
+      let dragged = false;
+      let frame = null;
+      let pendingX = 0;
+      let pendingY = 0;
+
+      const ghost = box.cloneNode(true);
+      ghost.classList.add('drag-ghost');
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+
+      const place = () => {
+        ghost.style.left = `${pendingX - offsetX}px`;
+        ghost.style.top = `${pendingY - offsetY}px`;
+      };
+
+      const sync = () => {
+        frame = null;
+        place();
+        const others = setElements().filter((el) => el !== box);
+        let slot = others.length;
+        let best = Infinity;
+        others.forEach((el, i) => {
+          const r = el.getBoundingClientRect();
+          const dx = pendingX - (r.left + r.width / 2);
+          const dy = pendingY - (r.top + r.height / 2);
+          const distance = dx * dx + dy * dy;
+          if (distance < best) {
+            best = distance;
+            slot = i;
+          }
+        });
+        const reference = others[slot] ?? null;
+        if (box.nextSibling !== reference) board.insertBefore(box, reference);
+      };
+
+      const onMove = (moveEvent) => {
+        const dx = moveEvent.clientX - startX;
+        const dy = moveEvent.clientY - startY;
+        if (!dragged && Math.hypot(dx, dy) < 6) return;
+        if (!dragged) {
+          dragged = true;
+          box.wasDragged = true;
+          box.classList.add('dragging');
+          document.body.appendChild(ghost);
+        }
+        pendingX = moveEvent.clientX;
+        pendingY = moveEvent.clientY;
+        place();
+        if (frame === null) frame = requestAnimationFrame(sync);
+      };
+
+      const finish = () => {
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', finish);
+        window.removeEventListener('pointercancel', finish);
+        window.removeEventListener('blur', finish);
+        if (frame !== null) {
+          cancelAnimationFrame(frame);
+          frame = null;
+          sync();
+        }
+        ghost.remove?.();
+        box.classList.remove('dragging');
+        if (!dragged) return;
+        const layout = readLayout();
+        const sameOrder = layout.sets.length === lastState.working.sets.length
+          && layout.sets.every((list, i) => list.every((tile, j) => tile.id === lastState.working.sets[i].tiles[j].id));
+        if (!sameOrder) handlers.onLayout(layout);
+      };
+
+      window.addEventListener('pointermove', onMove, { passive: true });
+      window.addEventListener('pointerup', finish);
+      window.addEventListener('pointercancel', finish);
+      window.addEventListener('blur', finish);
+    });
+  }
+
   function attachTileDrag(node) {
     if (typeof node.getBoundingClientRect !== 'function' || typeof window === 'undefined') return;
     node.addEventListener('pointerdown', (event) => {
       if (event.button !== undefined && event.button !== 0) return;
+      event.stopPropagation();
       const rect = node.getBoundingClientRect();
       const offsetX = event.clientX - rect.left;
       const offsetY = event.clientY - rect.top;
@@ -525,6 +614,7 @@ export function createView(handlers) {
         const isDraft = set.tiles.every((tile) => !state.originalTableIds.has(tile.id));
         box.className = `set${isDraft ? ' draft' : ''}`;
         box.addEventListener('click', () => handlers.onSet(index));
+        attachSetDrag(box);
         for (const tile of set.tiles) {
           const node = tileElement(tile, state.selection.has(tile.id), handlers.onTile);
           attachTileDrag(node);
