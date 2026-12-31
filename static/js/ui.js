@@ -94,7 +94,9 @@ export function createView(handlers) {
   const turnText = $('turn-text');
   const turnTimer = $('turn-timer');
   const board = $('board');
+  const canvas = $('board-canvas');
   const boardHint = $('board-hint');
+  const centerButton = $('center-btn');
   const placeBar = $('place-bar');
   const dock = $('dock');
   const rack = $('rack');
@@ -167,6 +169,8 @@ export function createView(handlers) {
     summaryClose.textContent = t('summary.close');
     boardHint.textContent = t('board.hint');
     settingsButton.setAttribute('title', t('hud.settings'));
+    centerButton.setAttribute('title', t('hud.center'));
+    centerButton.setAttribute('aria-label', t('hud.center'));
     rosterButton.setAttribute('title', t('hud.roster'));
     avatarButton.setAttribute('aria-label', t('player.avatarTitle'));
     for (const [name, button] of TABS) button.textContent = t(`tabs.${name}`);
@@ -255,6 +259,13 @@ export function createView(handlers) {
     drawerOpen = false;
     if (lastState) render(lastState);
   });
+  centerButton.addEventListener('click', () => {
+    view.scale = 1;
+    view.x = 0;
+    view.y = 0;
+    applyView();
+  });
+  attachBoardGestures();
   aboutButton.addEventListener('click', () => {
     aboutOpen = true;
     settingsOpen = false;
@@ -395,7 +406,7 @@ export function createView(handlers) {
   }
 
   function setElements() {
-    return Array.from(board.children).filter((child) => child.className && child.className.includes('set'));
+    return Array.from(canvas.children).filter((child) => child.className && child.className.includes('set'));
   }
 
   function readLayout() {
@@ -408,6 +419,86 @@ export function createView(handlers) {
       .map((box) => Array.from(box.children).map(resolve).filter(Boolean))
       .filter((list) => list.length > 0);
     return { rack: rackTiles, sets };
+  }
+
+  const view = { scale: 1, x: 0, y: 0 };
+  const pointers = new Map();
+  let pinch = null;
+  let panning = null;
+
+  function applyView() {
+    canvas.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.scale})`;
+  }
+
+  function zoomAt(clientX, clientY, factor) {
+    const rect = board.getBoundingClientRect();
+    const px = clientX - rect.left;
+    const py = clientY - rect.top;
+    const next = Math.min(2.5, Math.max(0.5, view.scale * factor));
+    const k = next / view.scale;
+    view.x = px - (px - view.x) * k;
+    view.y = py - (py - view.y) * k;
+    view.scale = next;
+    applyView();
+  }
+
+  function attachBoardGestures() {
+    if (typeof board.addEventListener !== 'function' || typeof window === 'undefined') return;
+    board.addEventListener('wheel', (event) => {
+      event.preventDefault();
+      const factor = Math.exp(-event.deltaY * 0.0015);
+      zoomAt(event.clientX, event.clientY, factor);
+    }, { passive: false });
+
+    board.addEventListener('pointerdown', (event) => {
+      const onTile = event.target?.closest?.('.tile, .set');
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 2) {
+        const [a, b] = [...pointers.values()];
+        pinch = { distance: Math.hypot(a.x - b.x, a.y - b.y), midX: (a.x + b.x) / 2, midY: (a.y + b.y) / 2 };
+        panning = null;
+        board.classList.remove('panning');
+        return;
+      }
+      if (onTile) return;
+      panning = { id: event.pointerId, x: event.clientX, y: event.clientY };
+      board.classList.add('panning');
+    });
+
+    window.addEventListener('pointermove', (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 2 && pinch) {
+        const [a, b] = [...pointers.values()];
+        const distance = Math.hypot(a.x - b.x, a.y - b.y);
+        const midX = (a.x + b.x) / 2;
+        const midY = (a.y + b.y) / 2;
+        if (pinch.distance > 0) zoomAt(midX, midY, distance / pinch.distance);
+        view.x += midX - pinch.midX;
+        view.y += midY - pinch.midY;
+        applyView();
+        pinch = { distance, midX, midY };
+        return;
+      }
+      if (panning && panning.id === event.pointerId) {
+        view.x += event.clientX - panning.x;
+        view.y += event.clientY - panning.y;
+        panning.x = event.clientX;
+        panning.y = event.clientY;
+        applyView();
+      }
+    }, { passive: true });
+
+    const release = (event) => {
+      pointers.delete(event.pointerId);
+      if (pointers.size < 2) pinch = null;
+      if (panning && panning.id === event.pointerId) {
+        panning = null;
+        board.classList.remove('panning');
+      }
+    };
+    window.addEventListener('pointerup', release);
+    window.addEventListener('pointercancel', release);
   }
 
   function attachSetDrag(box) {
@@ -453,7 +544,7 @@ export function createView(handlers) {
           }
         });
         const reference = others[slot] ?? null;
-        if (box.nextSibling !== reference) board.insertBefore(box, reference);
+        if (box.nextSibling !== reference) canvas.insertBefore(box, reference);
       };
 
       const onMove = (moveEvent) => {
@@ -532,10 +623,10 @@ export function createView(handlers) {
         }
         const table = board.getBoundingClientRect();
         if (inRect(table, x, y, 0)) {
-          if (!dropSet || !board.contains(dropSet)) {
+          if (!dropSet || !canvas.contains(dropSet)) {
             dropSet = document.createElement('div');
             dropSet.className = 'set drop-set';
-            board.appendChild(dropSet);
+            canvas.appendChild(dropSet);
           }
           return dropSet;
         }
@@ -655,7 +746,7 @@ export function createView(handlers) {
     }
 
     boardHint.classList.toggle('hidden', inGame);
-    board.replaceChildren();
+    canvas.replaceChildren();
     if (inGame) {
       state.working.sets.forEach((set, index) => {
         const box = document.createElement('div');
@@ -668,10 +759,10 @@ export function createView(handlers) {
           attachTileDrag(node);
           box.appendChild(node);
         }
-        board.appendChild(box);
+        canvas.appendChild(box);
       });
     } else {
-      board.appendChild(boardHint);
+      canvas.appendChild(boardHint);
     }
 
     placeBar.classList.toggle('hidden', !inGame);

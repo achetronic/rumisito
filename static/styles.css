@@ -1,4 +1,5 @@
 :root {
+  --hud-h: 68px;
   --bg-a: #184a34;
   --bg-b: #0a1d15;
   --glass: rgba(9, 17, 13, 0.9);
@@ -134,7 +135,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
 /* Turn pill: floats above the dock, same place and look as Dominosito */
 .turn-pill {
-  position: fixed; top: 104px; left: 50%; transform: translateX(-50%); z-index: 24;
+  position: fixed; top: calc(var(--hud-h) + 30px); left: 50%; transform: translateX(-50%); z-index: 24;
   display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 20px);
   padding: 10px 20px 10px 16px; border-radius: 14px;
   background: rgba(10, 19, 15, 0.92); backdrop-filter: blur(10px);
@@ -148,13 +149,17 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 .turn-timer.low { color: #ff8f8f; }
 .turn-pill.my-turn { color: var(--gold); }
 
-/* Board */
-#board {
-  position: absolute; inset: 0; overflow: auto;
+/* Board: a pan and zoom canvas holding the sets */
+#board { position: absolute; inset: 0; overflow: hidden; touch-action: none; cursor: grab; }
+#board.panning { cursor: grabbing; }
+#board-canvas {
+  position: absolute; top: 0; left: 0; min-width: 100%; min-height: 100%;
   display: flex; flex-wrap: wrap; align-content: flex-start; gap: 26px 22px;
-  padding: 148px 22px 240px;
+  padding: calc(var(--hud-h) + 78px) 22px 240px;
+  transform-origin: 0 0;
+  will-change: transform;
 }
-#board-hint { margin: auto; }
+#board-hint { margin: 40px auto 0; }
 .set {
   position: relative;
   display: flex; gap: 5px; align-items: center;
@@ -401,9 +406,9 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   .ready-btn { min-width: 0; flex: 1; height: 48px; }
   .place-bar { gap: 5px; padding: 6px 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
   .bar-btn { padding: 8px 12px; min-height: 36px; }
-  #board { padding: 132px 10px 220px; gap: 18px 14px; }
+  #board-canvas { padding: calc(var(--hud-h) + 70px) 10px 220px; gap: 26px 16px; }
   .set { padding: 9px 9px 46px; }
-  .turn-pill { top: 82px; padding: 8px 14px; font-size: var(--fs-base); }
+  .turn-pill { top: calc(var(--hud-h) + 20px); padding: 8px 14px; font-size: var(--fs-base); }
 }
 
 /* Player profile, switches and about (from Dominosito) */
