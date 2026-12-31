@@ -1,5 +1,6 @@
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
+import { DEFAULT_AVATAR } from '../profile.js';
 
 const EMOJIS = ['🐶', '🐱', '🦊', '🐼', '🐨', '🦁', '🐸', '🐵', '🐙', '🦄', '🐝', '🦖', '⭐', '🌈', '🍀', '🔥', '🎲', '🎯', '🧩', '♠️', '♥️', '♦️', '♣️', '👾', '🤖', '👻', '😎', '🤓', '🧠', '🦉', '🐢', '🐳'];
 
@@ -170,7 +171,7 @@ export function createSettings({ handlers, openAbout }) {
     localBlock.classList.toggle('hidden', state.mode !== 'local');
     roomInput.value = state.room;
     if (document.activeElement !== nameInput) nameInput.value = state.name;
-    avatarButton.textContent = state.avatar || '👶';
+    avatarButton.textContent = state.avatar || DEFAULT_AVATAR;
     timerOn.checked = state.rules.timerOn;
     turnSeconds.classList.toggle('hidden', !state.rules.timerOn);
     if (document.activeElement !== turnSeconds) turnSeconds.value = state.rules.timerSeconds;

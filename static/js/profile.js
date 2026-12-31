@@ -1,5 +1,7 @@
 const NAME_KEY = 'rumisito_player_name';
 const AVATAR_KEY = 'rumisito_player_avatar';
+
+export const DEFAULT_AVATAR = '👶🏻';
 const TOKEN_KEY = 'rumisito_player_token';
 
 function storage() {
@@ -29,7 +31,7 @@ export function saveName(name) {
 }
 
 export function storedAvatar() {
-  return local()?.getItem(AVATAR_KEY) ?? '';
+  return local()?.getItem(AVATAR_KEY) || DEFAULT_AVATAR;
 }
 
 export function saveAvatar(avatar) {

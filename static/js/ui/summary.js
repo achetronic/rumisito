@@ -1,5 +1,6 @@
 import { $ } from '../dom.js';
 import { t } from '../i18n.js';
+import { DEFAULT_AVATAR } from '../profile.js';
 
 export function createSummary({ handlers }) {
   const modal = $('summary');
@@ -27,7 +28,7 @@ export function createSummary({ handlers }) {
         row.className = `sum-row${delta > 0 ? ' winner' : ''}`;
         const name = document.createElement('span');
         name.className = 'sum-name';
-        name.textContent = `${player.avatar || '👤'} ${player.name} ${t('summary.inHand', { n: player.rackCount })}`;
+        name.textContent = `${player.avatar || DEFAULT_AVATAR} ${player.name} ${t('summary.inHand', { n: player.rackCount })}`;
         const total = document.createElement('span');
         const points = snap.round?.scores?.[index] ?? 0;
         total.textContent = `${delta > 0 ? `+${delta} ` : ''}${points}`;
