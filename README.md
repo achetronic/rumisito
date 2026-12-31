@@ -12,13 +12,7 @@ Run `make help` to list the available targets.
 make serve
 ```
 
-Open `http://localhost:8090` and play. Two tabs are enough for a full game: press **Create room** in one and **Join room** with the code in the other. **Play here** runs a two-player game on a single screen.
-
-The room key uses WebCrypto, which browsers only expose on secure origins. `http://localhost` counts as secure; a phone on the same LAN loading `http://<ip>:8090` does not, so the relay is unavailable there.
-
-## How a turn is validated
-
-The player sends the final layout of the table with the ids of every tile in it. The host engine checks that every set is valid, that no table tile disappeared, that at least one rack tile was used, that the first meld adds up to 30 points and that joker rules hold. Rejections come back with a reason.
+Open `http://localhost:8090` and play. Two tabs are enough for a full game: one creates the room and the other joins with the code. Local mode deals 2 to 4 players on a single device.
 
 ## How players connect without an account
 
@@ -28,7 +22,7 @@ The player sends the final layout of the table with the ids of every tile in it.
 - The player who created the room keeps the game state and decides what is valid. Everyone else sends moves and gets the updated board.
 - No accounts, no database. Name, avatar emoji and language stay in this browser.
 
-Everyone needs internet access. Nothing to install.
+The room key uses WebCrypto, which browsers only expose on secure origins. `http://localhost` is one. Everyone needs internet access. Nothing to install.
 
 ## Privacy and telemetry
 
@@ -40,14 +34,7 @@ No telemetry or analytics today. If added later, it will only count how many peo
 make test
 ```
 
-| Target | Covers |
-|:--|:--|
-| `make test-engine` | Deck, sets, scoring, turns, draws, penalties, round winner |
-| `make test-arrange` | Table arrangement solver against a brute-force reference, exhaustive small domains, shrinking, performance |
-| `make test-crypto` | Room key, sealing, topic ids |
-| `make test-session` | Handshake, snapshots, rejection, turn timer |
-| `make test-game` | Full game loop between host and guest |
-| `make test-ui` | Lobby, selection, set building, clock, curtain |
+Each area has its own target: `test-engine`, `test-arrange`, `test-crypto`, `test-session`, `test-game` and `test-ui`.
 
 ## Publishing
 
