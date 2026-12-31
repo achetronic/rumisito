@@ -137,6 +137,8 @@ const ids = [
   'new-set',
   'auto',
   'to-rack',
+  'undo',
+  'cancel',
   'draw',
   'send',
   'curtain',
@@ -251,6 +253,18 @@ el('board').children[0].children[0].click();
 el('to-rack').click();
 assert.equal(el('board').children.length, 0, 'the empty draft set disappears');
 assert.equal(el('rack').children.length, 14, 'the tile returns to the rack');
+
+// Undo and cancel restore working changes.
+el('rack').children[0].click();
+el('new-set').click();
+assert.equal(el('board').children.length, 1, 'a draft set exists before undo');
+el('undo').click();
+assert.equal(el('board').children.length, 0, 'undo removes the last change');
+assert.equal(el('rack').children.length, 14, 'undo returns the tile to the rack');
+el('rack').children[0].click();
+el('new-set').click();
+el('cancel').click();
+assert.equal(el('board').children.length, 0, 'cancel restores the turn snapshot');
 
 // Invalid meld rejected by the host.
 el('rack').children[0].click();

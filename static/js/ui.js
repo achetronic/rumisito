@@ -12,6 +12,7 @@ function tileElement(tile, selected, onTile) {
   face.className = 'face';
   face.textContent = tile.joker ? '' : String(tile.num);
   el.appendChild(face);
+  el.tileId = tile.id;
   el.setAttribute('aria-label', tile.joker ? 'Joker' : `${COLOR_NAMES[tile.color]} ${tile.num}`);
   el.addEventListener('click', (event) => {
     if (el.wasDragged) {
@@ -96,6 +97,8 @@ export function createView(handlers) {
     toRack: $('to-rack'),
     draw: $('draw'),
     send: $('send'),
+    undo: $('undo'),
+    cancel: $('cancel'),
   };
 
   let role = 'host';
@@ -106,6 +109,7 @@ export function createView(handlers) {
   let emojiOpen = false;
   let langShown = '';
   let toastTimer = null;
+  let lastState = null;
 
   function applyLabels() {
     brandName.textContent = t('app.name');
@@ -127,6 +131,10 @@ export function createView(handlers) {
     buttons.newSet.textContent = t('dock.newSet');
     buttons.auto.textContent = t('dock.auto');
     buttons.toRack.textContent = t('dock.toRack');
+    buttons.undo.setAttribute('title', t('dock.undo'));
+    buttons.undo.setAttribute('aria-label', t('dock.undo'));
+    buttons.cancel.setAttribute('title', t('dock.cancel'));
+    buttons.cancel.setAttribute('aria-label', t('dock.cancel'));
     buttons.send.textContent = t('dock.send');
     buttons.draw.setAttribute('title', t('dock.draw'));
     buttons.draw.setAttribute('aria-label', t('dock.draw'));
@@ -222,6 +230,8 @@ export function createView(handlers) {
   buttons.newSet.addEventListener('click', () => handlers.onNewSet());
   buttons.auto.addEventListener('click', () => handlers.onAuto());
   buttons.toRack.addEventListener('click', () => handlers.onToRack());
+  buttons.undo.addEventListener('click', () => handlers.onUndo());
+  buttons.cancel.addEventListener('click', () => handlers.onCancel());
   buttons.draw.addEventListener('click', () => handlers.onDraw());
   buttons.send.addEventListener('click', () => handlers.onSend());
   curtainOk.addEventListener('click', () => handlers.onCurtainOk());
@@ -343,7 +353,23 @@ export function createView(handlers) {
     rosterContent.replaceChildren(...nodes);
   }
 
-  function attachRackDrag(node, index) {
+  function setElements() {
+    return Array.from(board.children).filter((child) => child.className && child.className.includes('set'));
+  }
+
+  function readLayout() {
+    const byId = new Map();
+    for (const set of lastState.working.sets) for (const tile of set.tiles) byId.set(tile.id, tile);
+    for (const tile of lastState.working.rack) byId.set(tile.id, tile);
+    const resolve = (node) => (node.tileId !== undefined ? byId.get(node.tileId) ?? null : null);
+    const rackTiles = Array.from(rack.children).map(resolve).filter(Boolean);
+    const sets = setElements()
+      .map((box) => Array.from(box.children).map(resolve).filter(Boolean))
+      .filter((list) => list.length > 0);
+    return { rack: rackTiles, sets };
+  }
+
+  function attachTileDrag(node) {
     if (typeof node.getBoundingClientRect !== 'function' || typeof window === 'undefined') return;
     node.addEventListener('pointerdown', (event) => {
       if (event.button !== undefined && event.button !== 0) return;
@@ -355,27 +381,50 @@ export function createView(handlers) {
       let dragged = false;
       let frame = null;
       let pendingX = 0;
+      let pendingY = 0;
+      let dropSet = null;
+
       const ghost = node.cloneNode(true);
       ghost.classList.add('drag-ghost');
       ghost.style.width = `${rect.width}px`;
       ghost.style.height = `${rect.height}px`;
 
-      const place = (clientX, clientY) => {
-        ghost.style.left = `${clientX - offsetX}px`;
-        ghost.style.top = `${clientY - offsetY}px`;
+      const place = () => {
+        ghost.style.left = `${pendingX - offsetX}px`;
+        ghost.style.top = `${pendingY - offsetY}px`;
+      };
+
+      const inRect = (box, x, y, pad) => x >= box.left - pad && x <= box.right + pad && y >= box.top - pad && y <= box.bottom + pad;
+
+      const findContainer = (x, y) => {
+        for (const el of [...setElements(), rack]) {
+          if (inRect(el.getBoundingClientRect(), x, y, 10)) return el;
+        }
+        const table = board.getBoundingClientRect();
+        if (inRect(table, x, y, 0)) {
+          if (!dropSet || !board.contains(dropSet)) {
+            dropSet = document.createElement('div');
+            dropSet.className = 'set drop-set';
+            board.appendChild(dropSet);
+          }
+          return dropSet;
+        }
+        return null;
       };
 
       const sync = () => {
         frame = null;
-        place(pendingX, startY);
-        const others = Array.from(rack.children).filter((child) => child !== node);
+        place();
+        const container = findContainer(pendingX, pendingY);
+        if (!container) return;
+        const others = Array.from(container.children).filter((child) => child !== node && child.className.includes('tile'));
         const centers = others.map((child) => {
           const box = child.getBoundingClientRect();
           return box.left + box.width / 2;
         });
         const slot = slotForX(centers, pendingX);
         const reference = others[slot] ?? null;
-        if (node.nextSibling !== reference) rack.insertBefore(node, reference);
+        if (node.parentElement !== container || node.nextSibling !== reference) container.insertBefore(node, reference);
       };
 
       const onMove = (moveEvent) => {
@@ -389,7 +438,8 @@ export function createView(handlers) {
           document.body.appendChild(ghost);
         }
         pendingX = moveEvent.clientX;
-        place(moveEvent.clientX, moveEvent.clientY);
+        pendingY = moveEvent.clientY;
+        place();
         if (frame === null) frame = requestAnimationFrame(sync);
       };
 
@@ -405,9 +455,15 @@ export function createView(handlers) {
         }
         ghost.remove?.();
         node.classList.remove('dragging');
+        if (dropSet && Array.from(dropSet.children).length === 0) dropSet.remove();
         if (!dragged) return;
-        const finalIndex = Array.from(rack.children).indexOf(node);
-        if (finalIndex !== index) handlers.onReorder(index, finalIndex);
+        const layout = readLayout();
+        const sameRack = layout.rack.length === lastState.working.rack.length
+          && layout.rack.every((tile, i) => tile.id === lastState.working.rack[i].id);
+        const sameSets = layout.sets.length === lastState.working.sets.length
+          && layout.sets.every((list, i) => list.length === lastState.working.sets[i].tiles.length
+            && list.every((tile, j) => tile.id === lastState.working.sets[i].tiles[j].id));
+        if (!sameRack || !sameSets) handlers.onLayout(layout);
       };
 
       window.addEventListener('pointermove', onMove, { passive: true });
@@ -418,6 +474,7 @@ export function createView(handlers) {
   }
 
   function render(state) {
+    lastState = state;
     if (langShown !== getLang()) {
       langShown = getLang();
       applyLabels();
@@ -468,7 +525,11 @@ export function createView(handlers) {
         const isDraft = set.tiles.every((tile) => !state.originalTableIds.has(tile.id));
         box.className = `set${isDraft ? ' draft' : ''}`;
         box.addEventListener('click', () => handlers.onSet(index));
-        for (const tile of set.tiles) box.appendChild(tileElement(tile, state.selection.has(tile.id), handlers.onTile));
+        for (const tile of set.tiles) {
+          const node = tileElement(tile, state.selection.has(tile.id), handlers.onTile);
+          attachTileDrag(node);
+          box.appendChild(node);
+        }
         board.appendChild(box);
       });
     } else {
@@ -482,7 +543,7 @@ export function createView(handlers) {
     const rackTiles = (inGame ? state.working.rack : []).map((tile) =>
       tileElement(tile, state.selection.has(tile.id), handlers.onTile),
     );
-    rackTiles.forEach((node, index) => attachRackDrag(node, index));
+    rackTiles.forEach((node) => attachTileDrag(node));
     rack.replaceChildren(...rackTiles);
     sortRuns.className = `icon-btn${state.sort === 'runs' ? ' active' : ''}`;
     sortGroups.className = `icon-btn${state.sort === 'groups' ? ' active' : ''}`;
@@ -492,6 +553,8 @@ export function createView(handlers) {
     const locked = !yourTurn;
     buttons.newSet.disabled = locked || !hasSelection;
     buttons.auto.disabled = locked || (state.working.sets.length === 0 && !rackSelected);
+    buttons.undo.disabled = locked || state.history.length === 0;
+    buttons.cancel.disabled = locked || state.history.length === 0;
     buttons.toRack.disabled = locked || !hasSelection;
     buttons.send.disabled = locked || !rackSelected;
     buttons.draw.disabled = locked;

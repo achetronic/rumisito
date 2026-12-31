@@ -26,6 +26,8 @@ const state = {
   message: '',
   curtain: '',
   sort: null,
+  history: [],
+  turnSnapshot: null,
 };
 
 const session = new RoomSession({
@@ -77,6 +79,8 @@ function adoptState(snap) {
     };
     state.selection.clear();
     state.message = '';
+    state.history = [];
+    state.turnSnapshot = serializeWorking();
     state.showSummary = Boolean(snap.ended);
     if (session.offline && (!previous || previous.you !== snap.you || !previous.started)) {
       state.curtain = t('game.curtain', { name: snap.players[snap.you].name });
@@ -94,6 +98,42 @@ function sortRack(rack, mode) {
     list.sort((a, b) => jokerRank(a) - jokerRank(b) || a.color - b.color || a.num - b.num || a.id - b.id);
   }
   return list;
+}
+
+function tileLookup() {
+  const byId = new Map();
+  for (const set of state.working.sets) for (const tile of set.tiles) byId.set(tile.id, tile);
+  for (const tile of state.working.rack) byId.set(tile.id, tile);
+  return byId;
+}
+
+function serializeWorking() {
+  return {
+    rack: state.working.rack.map((tile) => tile.id),
+    sets: state.working.sets.map((set) => set.tiles.map((tile) => tile.id)),
+  };
+}
+
+function pushHistory() {
+  state.history.push(serializeWorking());
+  if (state.history.length > 100) state.history.shift();
+}
+
+function applyLayout(layout, { record = true } = {}) {
+  const byId = tileLookup();
+  const rackTiles = layout.rack.map((id) => byId.get(id)).filter(Boolean);
+  const setsTiles = layout.sets.map((ids) => ids.map((id) => byId.get(id)).filter(Boolean)).filter((tiles) => tiles.length > 0);
+  if (rackTiles.some((tile) => state.originalTableIds.has(tile.id))) {
+    state.message = t('msg.tableTilesStay');
+    view.render(state);
+    return;
+  }
+  if (record) pushHistory();
+  state.working.rack = rackTiles;
+  state.working.sets = setsTiles.map((tiles) => ({ tiles }));
+  state.selection.clear();
+  state.message = '';
+  view.render(state);
 }
 
 function myTurn() {
@@ -195,6 +235,7 @@ const handlers = {
   },
   onNewSet() {
     if (!myTurn() || state.selection.size === 0) return;
+    pushHistory();
     const taken = takeSelected();
     state.working.sets.push({ tiles: taken });
     state.message = '';
@@ -202,6 +243,7 @@ const handlers = {
   },
   onSet(index) {
     if (!myTurn() || state.selection.size === 0) return;
+    pushHistory();
     const target = state.working.sets[index];
     const taken = takeSelected();
     if (taken.length === 0) return;
@@ -214,19 +256,40 @@ const handlers = {
     if (!myTurn()) return;
     const fromRack = state.working.rack.filter((tile) => state.selection.has(tile.id));
     const tableTiles = state.working.sets.flatMap((set) => set.tiles);
-    const sets = arrange([...tableTiles, ...fromRack]);
-    if (!sets) {
+    const arranged = arrange([...tableTiles, ...fromRack]);
+    if (!arranged) {
       state.message = t('msg.cannotArrange');
       view.render(state);
       return;
     }
-    state.working.sets = sets.map((tiles) => ({ tiles }));
+    pushHistory();
+    state.working.sets = arranged.map((tiles) => ({ tiles }));
     state.working.rack = state.working.rack.filter((tile) => !state.selection.has(tile.id));
     state.selection.clear();
     state.message = '';
     view.render(state);
   },
+  onLayout(layout) {
+    if (!myTurn()) return;
+    applyLayout({
+      rack: layout.rack.map((tile) => tile.id),
+      sets: layout.sets.map((list) => list.map((tile) => tile.id)),
+    });
+  },
+  onUndo() {
+    if (!myTurn() || state.history.length === 0) return;
+    const previous = state.history[state.history.length - 1];
+    applyLayout(previous, { record: false });
+    state.history.pop();
+  },
+  onCancel() {
+    if (!myTurn() || !state.turnSnapshot) return;
+    applyLayout(state.turnSnapshot, { record: false });
+    state.history = [];
+  },
   onReorder(from, to) {
+    if (!myTurn()) return;
+    pushHistory();
     state.working.rack = moveTile(state.working.rack, from, to);
     state.sort = null;
     view.render(state);
@@ -249,6 +312,7 @@ const handlers = {
       view.render(state);
       return;
     }
+    pushHistory();
     const moved = state.working.sets.flatMap((set) => set.tiles.filter((tile) => ids.has(tile.id)));
     state.working.sets = state.working.sets
       .map((set) => ({ tiles: set.tiles.filter((tile) => !ids.has(tile.id)) }))
