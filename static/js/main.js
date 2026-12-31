@@ -10,8 +10,7 @@ setLang(detectLang());
 function storedRackMode() {
   const stored = typeof localStorage !== 'undefined' ? localStorage.getItem('rumisito_rack_mode') : null;
   if (stored === 'scroll' || stored === 'drawer') return stored;
-  const narrow = typeof window !== 'undefined' && window.innerWidth <= 720;
-  return narrow ? 'drawer' : 'scroll';
+  return 'drawer';
 }
 
 const state = {
