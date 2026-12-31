@@ -67,7 +67,7 @@ export function createView(handlers) {
   const localPlayersLabel = $('local-players-label');
   const readyButton = $('ready-btn');
   const dockActions = $('dock-actions');
-  const rackWrap = $('rack-wrap');
+  const rackTools = $('rack-tools');
   const avatarButton = $('avatar-btn');
   const nameInput = $('name');
   const playerHint = $('player-hint');
@@ -709,18 +709,20 @@ export function createView(handlers) {
       board.appendChild(boardHint);
     }
 
-    placeBar.classList.toggle('hidden', !inGame || drawerVisible);
+    placeBar.classList.toggle('hidden', !inGame);
 
     const lobbyPlayers = snap?.players?.length ?? 0;
     const waiting = Boolean(snap) && !snap.started && (state.local ? lobbyPlayers >= 1 : lobbyPlayers >= 2);
     readyButton.classList.toggle('hidden', !waiting);
     dock.classList.toggle('open', drawerVisible);
+    dock.classList.toggle('drawer-mode', inGame && state.rackMode === 'drawer');
     rackDim.classList.toggle('hidden', !drawerVisible);
     rackHandle.classList.toggle('hidden', !(inGame && state.rackMode === 'drawer'));
     rackHandle.classList.toggle('open', drawerVisible);
     dock.classList.toggle('hidden', !inGame && !waiting);
     dockActions.classList.toggle('hidden', waiting || !inGame);
-    rackWrap.classList.toggle('hidden', waiting || !inGame);
+    rackTools.classList.toggle('hidden', waiting || !inGame);
+    rack.classList.toggle('hidden', waiting || !inGame);
     buttons.send.classList.toggle('hidden', waiting || !inGame);
     if (waiting) {
       const readyCount = snap.readies.filter(Boolean).length;

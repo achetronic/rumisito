@@ -225,16 +225,15 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   font-size: var(--fs-sm); font-weight: 800; color: var(--gold); line-height: 1;
   font-variant-numeric: tabular-nums;
 }
-.rack-wrap { flex: 1 1 auto; display: flex; align-items: center; gap: 8px; min-width: 0; }
 #rack {
-  flex: 1 1 auto; min-width: 0;
+  flex: 1 1 auto; min-width: 0; align-self: center;
   display: flex; gap: 8px; overflow-x: auto; align-items: center;
   min-height: 100px; padding-top: 14px; padding-bottom: 14px;
   touch-action: pan-x; overscroll-behavior-x: contain;
   scrollbar-width: none;
 }
 #rack::-webkit-scrollbar { display: none; }
-.rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; order: -1; }
+.rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; }
 .icon-rainbow {
   display: block; width: 22px; height: 22px; border-radius: 50%;
   background:
@@ -391,6 +390,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   #rack .tile { width: 44px; height: 64px; }
   #rack .tile .face { font-size: 27px; }
   .boneyard { width: 50px; height: 58px; }
+  #dock.open #rack { max-height: calc(62vh - 140px); }
   .send-btn { height: 58px; padding: 0 16px; }
   .ready-btn { min-width: 0; flex: 1; height: 48px; }
   .place-bar { gap: 5px; padding: 6px 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
@@ -459,36 +459,39 @@ button.avatar:hover { background: rgba(255, 255, 255, 0.16); }
 
 /* Rack handle and Android-style drawer */
 .rack-handle {
-  position: absolute; top: -20px; left: 0; right: 0; height: 26px;
+  position: absolute; top: 0; left: 0; right: 0; height: 24px;
   display: grid; place-items: center; cursor: grab;
   touch-action: none;
 }
 .rack-handle .rack-grip {
-  width: 46px; height: 5px; border-radius: 999px;
-  background: rgba(255, 255, 255, 0.28);
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
-  transition: background 0.15s ease, transform 0.15s ease;
+  width: 52px; height: 6px; border-radius: 999px;
+  background: rgba(255, 255, 255, 0.24);
 }
-.rack-handle:hover .rack-grip { background: rgba(255, 255, 255, 0.45); }
-.rack-handle.open .rack-grip { transform: rotate(180deg); background: var(--gold); }
+.rack-handle:active .rack-grip { background: rgba(255, 255, 255, 0.5); }
+.rack-handle.open .rack-grip { background: var(--gold); }
 
 #rack-dim {
   position: fixed; inset: 0; z-index: 19;
   background: rgba(5, 11, 8, 0.5);
 }
 
+#dock.drawer-mode { padding-top: 28px; }
 #dock.open {
-  flex-direction: column; align-items: stretch; gap: 8px;
+  display: grid; align-items: center; gap: 8px;
+  grid-template-columns: auto auto 1fr auto;
+  grid-template-areas:
+    "actions tools gap send"
+    "rack rack rack rack";
   max-height: 62vh; width: min(760px, calc(100vw - 16px));
   bottom: 8px;
 }
-#dock.open .dock-actions, #dock.open #send { display: none; }
+#dock.open #dock-actions { grid-area: actions; }
+#dock.open .rack-tools { grid-area: tools; flex-direction: row; }
+#dock.open #send { grid-area: send; }
 #dock.open #rack {
+  grid-area: rack; align-self: stretch; flex: none;
   flex-wrap: wrap; overflow-x: hidden; overflow-y: auto;
   align-items: flex-start; align-content: flex-start;
-  max-height: calc(62vh - 110px); gap: 8px 6px;
-  touch-action: pan-y;
+  max-height: calc(62vh - 150px); gap: 8px 6px;
+  touch-action: pan-y; padding: 6px 0;
 }
-#dock.open .rack-tools { order: 0; flex-direction: row; align-self: flex-end; }
-#dock.open .rack-wrap { flex-direction: column; align-items: stretch; gap: 8px; }
-#dock.open .rack-tools .icon-btn { width: 40px; height: 34px; }

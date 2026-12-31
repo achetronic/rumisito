@@ -140,7 +140,7 @@ const ids = [
   'place-bar',
   'dock',
   'dock-actions',
-  'rack-wrap',
+  'rack-tools',
   'turn-pill',
   'turn-avatar',
   'turn-text',
@@ -231,13 +231,13 @@ assert.match(el('local-note').textContent, /turn-based game on the same device/,
 assert.match(el('players-2').className, /active/, 'two players is the default');
 assert.equal(el('dock').classList.contains('hidden'), false, 'the dock shows in the local lobby');
 assert.equal(el('ready-btn').classList.contains('hidden'), false, 'the ready button shows in the local lobby');
-assert.equal(el('rack-wrap').classList.contains('hidden'), true, 'the rack stays hidden until the deal');
+assert.equal(el('rack').classList.contains('hidden'), true, 'the rack stays hidden until the deal');
 assert.match(el('ready-btn').textContent, /Ready/, 'the ready button is labelled');
 el('ready-btn').click();
 assert.match(el('ready-btn').textContent, /1\/2/, 'the first local player is ready');
 el('ready-btn').click();
 assert.equal(el('ready-btn').classList.contains('hidden'), true, 'the ready button hides once the game starts');
-assert.equal(el('rack-wrap').classList.contains('hidden'), false, 'the rack appears with the game');
+assert.equal(el('rack').classList.contains('hidden'), false, 'the rack appears with the game');
 assert.equal(el('place-bar').classList.contains('hidden'), false, 'the place bar appears with the game');
 assert.equal(el('settings').classList.contains('hidden'), true, 'the settings panel closes when the game starts');
 assert.match(el('curtain-name').textContent, /Pass the device to/, 'the curtain names the player on turn');
