@@ -250,7 +250,8 @@ assert.equal(el('place-bar').classList.contains('hidden'), false, 'the place bar
 assert.equal(el('settings').classList.contains('hidden'), true, 'the settings panel closes when the game starts');
 assert.match(el('curtain-name').textContent, /Pass the device to/, 'the curtain names the player on turn');
 assert.equal(el('rack').children.length, 14, 'the player on turn gets 14 tiles');
-assert.match(el('turn-text').textContent, /Your turn|Player|Jugador/, 'the turn pill names the turn');
+assert.match(el('turn-text').textContent, /^(Player|Jugador) \d$/, 'the turn pill names the local player on turn');
+assert.doesNotMatch(el('turn-text').textContent, /Your turn/, 'a local game never says Your turn');
 assert.equal(el('turn-pill').classList.contains('hidden'), false, 'the turn pill shows while playing');
 assert.match(el('pool-count').textContent, /^\d+$/, 'the pool count sits on the draw pile');
 

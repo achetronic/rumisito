@@ -30,9 +30,10 @@ export function createHud({ onSettings, onRoster }) {
     turnPill.classList.toggle('hidden', !inGame || snap.ended);
     if (!inGame || snap.ended) return;
     const onTurn = snap.players[snap.turn];
+    const mine = yourTurn && !state.local;
     turnAvatar.textContent = onTurn.avatar || DEFAULT_AVATAR;
-    turnText.textContent = yourTurn ? t('turn.mine') : t('turn.other', { name: onTurn.name });
-    turnPill.classList.toggle('my-turn', yourTurn);
+    turnText.textContent = mine ? t('turn.mine') : t('turn.other', { name: onTurn.name });
+    turnPill.classList.toggle('my-turn', mine);
     const clock = clockText(snap);
     turnTimer.textContent = clock;
     turnTimer.classList.toggle('low', Number.parseInt(clock, 10) <= 5);
