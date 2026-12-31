@@ -219,6 +219,8 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 #rack .tile { width: 50px; height: 72px; flex: 0 0 auto; }
 #rack .tile .face { font-size: 31px; }
 #rack .tile.selected { transform: translateY(-14px); }
+#rack .tile { touch-action: none; }
+#rack .tile.dragging { transition: none; opacity: 0.9; z-index: 5; cursor: grabbing; }
 .send-btn { height: 64px; padding: 0 22px; border-radius: 14px; font-size: var(--fs-lg); flex-shrink: 0; }
 
 /* Toast */

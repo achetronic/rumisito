@@ -80,7 +80,6 @@ class Element {
 
 const ids = [
   'brand-name',
-  'meld-state',
   'settings',
   'panel-title',
   'close-settings',
@@ -213,11 +212,21 @@ assert.match(el('curtain-name').textContent, /Pass the device to/, 'the curtain 
 assert.equal(el('rack').children.length, 14, 'the player on turn gets 14 tiles');
 assert.match(el('turn-text').textContent, /Your turn|Player|Jugador/, 'the turn pill names the turn');
 assert.equal(el('turn-pill').classList.contains('hidden'), false, 'the turn pill shows while playing');
-assert.match(el('meld-state').textContent, /30/, 'the meld requirement is shown');
 assert.match(el('pool-count').textContent, /^\d+$/, 'the pool count sits on the draw pile');
 
 el('curtain-ok').click();
 assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
+
+// Rack reorder helpers.
+{
+  const { moveTile, slotForX } = await import('../static/js/rack.js');
+  assert.deepEqual(moveTile(['a', 'b', 'c', 'd'], 0, 2), ['b', 'c', 'a', 'd'], 'dragging forwards reorders the rack');
+  assert.deepEqual(moveTile(['a', 'b', 'c', 'd'], 3, 1), ['a', 'd', 'b', 'c'], 'dragging backwards reorders the rack');
+  assert.deepEqual(moveTile(['a', 'b'], 1, 1), ['a', 'b'], 'dropping on the same slot changes nothing');
+  assert.equal(slotForX([10, 60, 110], 58), 1, 'the nearest tile centre wins');
+  assert.equal(slotForX([10, 60, 110], 2), 0, 'the left edge maps to the first slot');
+  assert.equal(slotForX([10, 60, 110], 300), 2, 'the right edge maps to the last slot');
+}
 
 // Sorting the rack.
 el('sort-groups').click();
@@ -262,6 +271,8 @@ assert.notEqual(el('curtain-name').textContent, beforeTurn, 'the next player is 
 el('roster-btn').click();
 assert.equal(el('roster').classList.contains('hidden'), false, 'the roster opens');
 assert.equal(el('roster-content').children.length, 2, 'the roster lists both players');
+const rosterText = (node) => [node.textContent, ...node.children.map(rosterText)].join(' ');
+assert.match(rosterText(el('roster-content')), /30 to open/, 'the roster shows who still needs the first meld');
 
 // About modal.
 el('about-btn').click();

@@ -1,5 +1,6 @@
 import { RoomSession } from './session.js';
 import { arrange } from './arrange.js';
+import { moveTile } from './rack.js';
 import { generateRoomCode } from './crypto.js';
 import { saveAvatar, saveName, storedAvatar, storedName } from './profile.js';
 import { detectLang, getLang, setLang, t } from './i18n.js';
@@ -223,6 +224,11 @@ const handlers = {
     state.working.rack = state.working.rack.filter((tile) => !state.selection.has(tile.id));
     state.selection.clear();
     state.message = '';
+    view.render(state);
+  },
+  onReorder(from, to) {
+    state.working.rack = moveTile(state.working.rack, from, to);
+    state.sort = null;
     view.render(state);
   },
   onSortRuns() {

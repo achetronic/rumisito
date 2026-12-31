@@ -1,4 +1,5 @@
 import { getLang, t } from './i18n.js';
+import { moveTile, slotForX } from './rack.js';
 
 const COLOR_NAMES = ['black', 'blue', 'orange', 'red'];
 const EMOJIS = ['🐶', '🐱', '🦊', '🐼', '🐨', '🦁', '🐸', '🐵', '🐙', '🦄', '🐝', '🦖', '⭐', '🌈', '🍀', '🔥', '🎲', '🎯', '🧩', '♠️', '♥️', '♦️', '♣️', '👾', '🤖', '👻', '😎', '🤓', '🧠', '🦉', '🐢', '🐳'];
@@ -13,6 +14,10 @@ function tileElement(tile, selected, onTile) {
   el.appendChild(face);
   el.setAttribute('aria-label', tile.joker ? 'Joker' : `${COLOR_NAMES[tile.color]} ${tile.num}`);
   el.addEventListener('click', (event) => {
+    if (el.wasDragged) {
+      el.wasDragged = false;
+      return;
+    }
     event.stopPropagation();
     onTile(tile);
   });
@@ -22,7 +27,6 @@ function tileElement(tile, selected, onTile) {
 export function createView(handlers) {
   const $ = (id) => document.getElementById(id);
   const brandName = $('brand-name');
-  const meldState = $('meld-state');
   const settings = $('settings');
   const panelTitle = $('panel-title');
   const closeSettings = $('close-settings');
@@ -290,7 +294,9 @@ export function createView(handlers) {
     left.appendChild(score);
     const meta = document.createElement('span');
     meta.className = 'roster-meta';
-    meta.textContent = snap?.started ? t('roster.tiles', { n: player.rackCount }) : '';
+    meta.textContent = snap?.started
+      ? `${t('roster.tiles', { n: player.rackCount })} · ${player.hasMeld ? t('dock.open') : t('dock.need30')}`
+      : '';
     item.appendChild(avatar);
     item.appendChild(left);
     item.appendChild(meta);
@@ -337,6 +343,45 @@ export function createView(handlers) {
     rosterContent.replaceChildren(...nodes);
   }
 
+  function attachRackDrag(node, index) {
+    if (typeof node.getBoundingClientRect !== 'function') return;
+    node.addEventListener('pointerdown', (event) => {
+      if (event.button !== undefined && event.button !== 0) return;
+      const startX = event.clientX;
+      const centers = Array.from(rack.children).map((child) => {
+        const rect = child.getBoundingClientRect();
+        return rect.left + rect.width / 2;
+      });
+      let dragged = false;
+      let target = index;
+      try {
+        node.setPointerCapture?.(event.pointerId);
+      } catch (_) {
+        // Synthetic pointers have no capture target; dragging still works.
+      }
+      const onMove = (moveEvent) => {
+        const dx = moveEvent.clientX - startX;
+        if (!dragged && Math.abs(dx) < 6) return;
+        dragged = true;
+        node.wasDragged = true;
+        node.classList.add('dragging');
+        node.style.transform = `translateX(${dx}px)`;
+        target = slotForX(centers, moveEvent.clientX);
+      };
+      const onUp = () => {
+        node.removeEventListener('pointermove', onMove);
+        node.removeEventListener('pointerup', onUp);
+        node.removeEventListener('pointercancel', onUp);
+        node.classList.remove('dragging');
+        node.style.transform = '';
+        if (dragged && target !== index) handlers.onReorder(index, target);
+      };
+      node.addEventListener('pointermove', onMove);
+      node.addEventListener('pointerup', onUp);
+      node.addEventListener('pointercancel', onUp);
+    });
+  }
+
   function render(state) {
     if (langShown !== getLang()) {
       langShown = getLang();
@@ -380,8 +425,6 @@ export function createView(handlers) {
       turnTimer.classList.toggle('low', Number.parseInt(clockText(snap), 10) <= 5);
     }
 
-    meldState.textContent = inGame ? (snap.players[snap.you].hasMeld ? t('dock.open') : t('dock.need30')) : '';
-
     boardHint.classList.toggle('hidden', inGame);
     board.replaceChildren();
     if (inGame) {
@@ -401,7 +444,11 @@ export function createView(handlers) {
     placeBar.classList.toggle('hidden', !inGame);
     buttons.auto.classList.toggle('hidden', !state.rules.autoHelp);
     $('pool-count').textContent = inGame ? String(snap.poolCount) : '0';
-    rack.replaceChildren(...(inGame ? state.working.rack : []).map((tile) => tileElement(tile, state.selection.has(tile.id), handlers.onTile)));
+    const rackTiles = (inGame ? state.working.rack : []).map((tile) =>
+      tileElement(tile, state.selection.has(tile.id), handlers.onTile),
+    );
+    rackTiles.forEach((node, index) => attachRackDrag(node, index));
+    rack.replaceChildren(...rackTiles);
     sortRuns.className = `icon-btn${state.sort === 'runs' ? ' active' : ''}`;
     sortGroups.className = `icon-btn${state.sort === 'groups' ? ' active' : ''}`;
 
