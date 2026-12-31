@@ -27,15 +27,21 @@ export function createRoster() {
     name.textContent = player.name;
     const score = document.createElement('span');
     score.className = 'roster-score';
-    const points = t('roster.pts', { n: snap?.round?.scores?.[index] ?? 0 });
-    const wins = t('roster.wins', { n: snap?.round?.wins?.[index] ?? 0 });
-    score.textContent = `${points} · ${wins}`;
+    score.textContent = t('roster.pts', { n: snap?.round?.scores?.[index] ?? 0 });
     left.appendChild(name);
     left.appendChild(score);
     const meta = document.createElement('span');
     meta.className = 'roster-meta';
     if (snap?.started) {
-      meta.textContent = `${t('roster.tiles', { n: player.rackCount })} · ${player.hasMeld ? t('dock.open') : t('dock.need30')}`;
+      if (!player.hasMeld) {
+        const dot = document.createElement('span');
+        dot.className = 'dot';
+        dot.setAttribute('title', t('roster.needMeld'));
+        meta.appendChild(dot);
+      }
+      const count = document.createElement('span');
+      count.textContent = t('roster.tiles', { n: player.rackCount });
+      meta.appendChild(count);
     } else {
       meta.textContent = snap?.readies?.[index] ? t('roster.ready') : '';
     }
