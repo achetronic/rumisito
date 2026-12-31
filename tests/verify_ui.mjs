@@ -81,6 +81,7 @@ class Element {
 
 const ids = [
   'brand-name',
+  'splash',
   'settings',
   'panel-title',
   'close-settings',
@@ -189,6 +190,7 @@ const el = (id) => elements.get(id);
 
 // Panel and tabs.
 assert.equal(el('dock').classList.contains('hidden'), true, 'the dock is hidden until a game starts');
+assert.equal(el('roster-btn').classList.contains('hidden'), true, 'the roster button stays hidden until a game starts');
 assert.equal(el('place-bar').classList.contains('hidden'), true, 'the place bar is hidden until a game starts');
 assert.match(el('brand-name').textContent, /Rumisito/);
 assert.equal(el('settings').classList.contains('hidden'), false, 'the settings panel starts open');
@@ -252,6 +254,7 @@ assert.match(el('pool-count').textContent, /^\d+$/, 'the pool count sits on the 
 
 el('curtain-ok').click();
 assert.equal(el('curtain').hidden, true, 'ready hides the curtain');
+assert.equal(el('roster-btn').classList.contains('hidden'), false, 'the roster button shows once the game starts');
 
 // Drawer mode: handle shows, tap opens the drawer, tap again closes it.
 assert.equal(el('rack-handle').classList.contains('hidden'), false, 'the rack handle shows in drawer mode');

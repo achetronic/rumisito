@@ -13,6 +13,8 @@ export function createToast() {
     timer = setTimeout(() => el.classList.add('hidden'), VISIBLE_MS);
   }
 
+  el.addEventListener('click', hide);
+
   function hide() {
     clearTimeout(timer);
     el.classList.add('hidden');
