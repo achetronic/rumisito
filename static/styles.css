@@ -48,7 +48,7 @@ html, body {
 #hud {
   position: fixed; top: 0; left: 0; right: 0; z-index: 20;
   display: flex; align-items: center; justify-content: space-between; gap: 12px;
-  padding: 10px 20px;
+  padding: 10px 20px 10px 30px;
   background: var(--glass); backdrop-filter: blur(14px);
   box-shadow: 0 6px 22px rgba(0, 0, 0, 0.22);
 }
@@ -434,7 +434,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 }
 
 @media (max-width: 720px) {
-  #hud { padding: 10px 8px; gap: 4px; }
+  #hud { padding: 10px 8px 10px 14px; gap: 4px; }
   .hud-right { gap: 4px; }
   .brand { gap: 10px; }
   .panel, #roster { top: 70px; left: 8px; right: 8px; width: auto; max-width: none; max-height: 72vh; padding: 14px; }
