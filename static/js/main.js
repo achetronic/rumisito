@@ -1,20 +1,23 @@
 import { RoomSession } from './session.js';
 import { arrange } from './arrange.js';
 import { generateRoomCode } from './crypto.js';
-import { saveName, storedName } from './profile.js';
-import { detectLang, setLang, t } from './i18n.js';
+import { saveAvatar, saveName, storedAvatar, storedName } from './profile.js';
+import { detectLang, getLang, setLang, t } from './i18n.js';
 import { createView } from './ui.js';
 
 setLang(detectLang());
 
 const state = {
   name: storedName(),
+  avatar: storedAvatar(),
   room: '',
-  timer: '',
+  lang: getLang(),
   statusKey: 'conn.offline',
   connKind: 'idle',
   isHost: false,
   showSummary: false,
+  local: false,
+  rules: { timerOn: false, timerSeconds: '60', autoHelp: false },
   snap: null,
   working: { sets: [], rack: [] },
   originalTableIds: new Set(),
@@ -36,6 +39,26 @@ const session = new RoomSession({
     view.render(state);
   },
 });
+
+function parseSeconds(raw) {
+  if (raw === '' || raw === null || raw === undefined) return 60;
+  const value = Number(raw);
+  if (!Number.isFinite(value)) return 60;
+  return Math.min(600, Math.max(5, Math.floor(value)));
+}
+
+function timerSeconds() {
+  return state.rules.timerOn ? parseSeconds(state.rules.timerSeconds) : 0;
+}
+
+function playerName(raw) {
+  const chosen = (raw || state.name || '').trim().slice(0, 16) || t('common.defaultPlayerName');
+  if (chosen !== state.name) {
+    state.name = chosen;
+    saveName(chosen);
+  }
+  return chosen;
+}
 
 function adoptState(snap) {
   const previous = state.snap;
@@ -91,40 +114,27 @@ function takeSelected() {
   return taken;
 }
 
-function parseTimer(raw) {
-  if (raw === '' || raw === null || raw === undefined) return 60;
-  const value = Number(raw);
-  return Number.isFinite(value) && value >= 0 ? Math.floor(value) : 60;
+function pushProfile() {
+  session.updateProfile({ name: state.name, avatar: state.avatar });
 }
 
 const handlers = {
-  onCreate({ name, room, timer }) {
-    const chosen = name || storedName() || 'Player';
-    if (name) saveName(name);
-    state.name = chosen;
+  onCreate({ name, room }) {
+    const chosen = playerName(name);
     state.isHost = true;
+    state.local = false;
     state.room = room || generateRoomCode();
-    state.timer = String(parseTimer(timer || state.timer));
-    session.host(state.room, { name: chosen, avatar: '' }, { timerSeconds: parseTimer(timer || state.timer) });
+    session.host(state.room, { name: chosen, avatar: state.avatar }, { timerSeconds: timerSeconds() });
     view.render(state);
   },
   onJoin({ name, room }) {
-    const chosen = name || storedName() || 'Guest';
-    if (name) saveName(name);
-    state.name = chosen;
+    const chosen = playerName(name);
     state.isHost = false;
+    state.local = false;
     state.room = room || state.room;
     state.statusKey = 'conn.connecting';
-    session.join(state.room, { name: chosen, avatar: '' });
+    session.join(state.room, { name: chosen, avatar: state.avatar });
     view.render(state);
-  },
-  onOffline({ name }) {
-    const chosen = name || storedName() || 'Player';
-    if (name) saveName(name);
-    state.name = chosen;
-    state.isHost = true;
-    state.room = '';
-    session.playOffline([chosen, 'Player 2']);
   },
   onStart() {
     session.startGame();
@@ -137,20 +147,49 @@ const handlers = {
     state.showSummary = false;
     view.render(state);
   },
+  onName(name) {
+    playerName(name);
+    pushProfile();
+    view.render(state);
+  },
+  onAvatar(emoji) {
+    state.avatar = emoji;
+    saveAvatar(emoji);
+    pushProfile();
+    view.render(state);
+  },
+  onLanguage(lang) {
+    setLang(lang);
+    state.lang = getLang();
+    view.render(state);
+  },
+  onTimerToggle(on) {
+    state.rules.timerOn = Boolean(on);
+    session.setTimer(timerSeconds());
+    view.render(state);
+  },
+  onTimerSeconds(value) {
+    state.rules.timerSeconds = String(parseSeconds(value));
+    session.setTimer(timerSeconds());
+    view.render(state);
+  },
+  onAutoHelp(on) {
+    state.rules.autoHelp = Boolean(on);
+    view.render(state);
+  },
+  onLocalGame() {
+    if (state.local) return;
+    const chosen = playerName(state.name);
+    state.local = true;
+    state.isHost = true;
+    state.room = '';
+    session.playOffline([chosen, `${t('common.defaultPlayerName')} 2`]);
+    view.render(state);
+  },
   onTile(tile) {
     if (!myTurn()) return;
     if (state.selection.has(tile.id)) state.selection.delete(tile.id);
     else state.selection.add(tile.id);
-    view.render(state);
-  },
-  onSortRuns() {
-    state.sort = 'runs';
-    state.working.rack = sortRack(state.working.rack, 'runs');
-    view.render(state);
-  },
-  onSortGroups() {
-    state.sort = 'groups';
-    state.working.rack = sortRack(state.working.rack, 'groups');
     view.render(state);
   },
   onNewSet() {
@@ -184,6 +223,16 @@ const handlers = {
     state.working.rack = state.working.rack.filter((tile) => !state.selection.has(tile.id));
     state.selection.clear();
     state.message = '';
+    view.render(state);
+  },
+  onSortRuns() {
+    state.sort = 'runs';
+    state.working.rack = sortRack(state.working.rack, 'runs');
+    view.render(state);
+  },
+  onSortGroups() {
+    state.sort = 'groups';
+    state.working.rack = sortRack(state.working.rack, 'groups');
     view.render(state);
   },
   onToRack() {

@@ -186,6 +186,23 @@ export class RoomSession {
     if (route) this.broadcast();
   }
 
+  updateProfile(profile) {
+    this.profile = profile;
+    if (this.offline) return;
+    if (this.role === 'host') {
+      this.engine.setProfile(this.hostIndex, profile);
+      this.broadcast();
+      return;
+    }
+    this.transport?.sendToHost({ type: 'profile', token: playerToken(), name: profile.name, avatar: profile.avatar });
+  }
+
+  setTimer(seconds) {
+    if (this.role !== 'host' || this.offline) return;
+    this.engine.setTurnTimer(seconds);
+    this.broadcast();
+  }
+
   startGame() {
     if (this.role !== 'host' || this.offline) return false;
     if (this.engine.players.length < 2 || this.engine.started) return false;
@@ -279,6 +296,9 @@ export class RoomSession {
           if (route) this.peerRoute.set(peerId, route);
         }
         this.broadcast();
+      } else if (msg.type === 'profile') {
+        const idx = this.peerToPlayerIdx.get(peerId) ?? this.engine.byToken.get(msg.token);
+        if (idx !== undefined && this.engine.setProfile(idx, { name: msg.name, avatar: msg.avatar })) this.broadcast();
       } else if (msg.type === 'intent') {
         const idx = this.peerToPlayerIdx.get(peerId) ?? this.engine.byToken.get(msg.token);
         if (idx !== undefined) this.applyIntent(idx, msg.intent, peerId);

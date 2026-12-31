@@ -1,4 +1,5 @@
 const NAME_KEY = 'rumisito_player_name';
+const AVATAR_KEY = 'rumisito_player_avatar';
 const TOKEN_KEY = 'rumisito_player_token';
 
 function storage() {
@@ -25,4 +26,12 @@ export function storedName() {
 
 export function saveName(name) {
   local()?.setItem(NAME_KEY, name);
+}
+
+export function storedAvatar() {
+  return local()?.getItem(AVATAR_KEY) ?? '';
+}
+
+export function saveAvatar(avatar) {
+  local()?.setItem(AVATAR_KEY, avatar);
 }

@@ -105,7 +105,7 @@ export class RoomEngine {
     this.passes = 0;
     this.tiles = new Map();
     this.lastGame = null;
-    this.round = { scores: [], wins: [] };
+    this.round = { scores: [], wins: [], history: [] };
     this.stamp = 0;
     this.turnEndsAt = 0;
   }
@@ -142,7 +142,11 @@ export class RoomEngine {
         rackCount: p.rack.length,
         hasMeld: p.hasMeld,
       })),
-      round: { scores: this.round.scores.slice(), wins: this.round.wins.slice() },
+      round: {
+        scores: this.round.scores.slice(),
+        wins: this.round.wins.slice(),
+        history: this.round.history.map((entry) => ({ winner: entry.winner, scores: entry.scores.slice() })),
+      },
       lastGame: this.lastGame,
     };
   }
@@ -162,6 +166,15 @@ export class RoomEngine {
     this.round.wins.push(0);
     this.touch();
     return idx;
+  }
+
+  setProfile(idx, { name, avatar } = {}) {
+    const player = this.players[idx];
+    if (!player) return false;
+    if (name) player.name = name;
+    if (avatar !== undefined) player.avatar = avatar;
+    this.touch();
+    return true;
   }
 
   setTurnTimer(seconds) {
@@ -324,6 +337,7 @@ export class RoomEngine {
       this.round.scores[idx] += game.scores[idx];
     });
     this.round.wins[winnerIdx] += 1;
+    this.round.history.push({ winner: winnerIdx, scores: game.scores.slice() });
     this.lastGame = game;
     return game;
   }

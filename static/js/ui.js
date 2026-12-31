@@ -1,6 +1,7 @@
-import { t } from './i18n.js';
+import { getLang, t } from './i18n.js';
 
 const COLOR_NAMES = ['black', 'blue', 'orange', 'red'];
+const EMOJIS = ['🐶', '🐱', '🦊', '🐼', '🐨', '🦁', '🐸', '🐵', '🐙', '🦄', '🐝', '🦖', '⭐', '🌈', '🍀', '🔥', '🎲', '🎯', '🧩', '♠️', '♥️', '♦️', '♣️', '👾', '🤖', '👻', '😎', '🤓', '🧠', '🦉', '🐢', '🐳'];
 
 function tileElement(tile, selected, onTile) {
   const el = document.createElement('button');
@@ -21,7 +22,6 @@ function tileElement(tile, selected, onTile) {
 export function createView(handlers) {
   const $ = (id) => document.getElementById(id);
   const brandName = $('brand-name');
-  const poolCount = $('pool-count');
   const meldState = $('meld-state');
   const settings = $('settings');
   const panelTitle = $('panel-title');
@@ -31,17 +31,35 @@ export function createView(handlers) {
     ['player', $('tab-player'), $('panel-player')],
     ['rules', $('tab-rules'), $('panel-rules')],
   ];
-  const roleSeg = $('role-seg');
+  const ROLES = [
+    ['host', $('role-host')],
+    ['peer', $('role-peer')],
+  ];
+  const LANGS = [
+    ['es', $('lang-es')],
+    ['en', $('lang-en')],
+  ];
   const roomInput = $('room');
   const connectButton = $('connect');
   const connDot = $('conn-dot');
   const lobbyStatus = $('lobby-status');
-  const playersLabel = $('players-label');
-  const players = $('players');
-  const offlineButton = $('offline');
   const startButton = $('start');
+  const avatarButton = $('avatar-btn');
   const nameInput = $('name');
-  const timerInput = $('timer');
+  const playerHint = $('player-hint');
+  const emojiPicker = $('emoji-picker');
+  const langLabel = $('lang-label');
+  const timerLabel = $('timer-label');
+  const timerOn = $('timer-on');
+  const turnSeconds = $('turn-seconds');
+  const autoLabel = $('auto-label');
+  const autoHelp = $('auto-help');
+  const localLabel = $('local-label');
+  const localGame = $('local-game');
+  const aboutButton = $('about-btn');
+  const aboutModal = $('about-modal');
+  const aboutTitle = $('about-title');
+  const aboutHandle = $('about-handle');
   const roster = $('roster');
   const rosterTitle = $('roster-title');
   const rosterContent = $('roster-content');
@@ -49,12 +67,13 @@ export function createView(handlers) {
   const rosterButton = $('roster-btn');
   const settingsButton = $('settings-btn');
   const turnPill = $('turn-pill');
+  const turnAvatar = $('turn-avatar');
   const turnText = $('turn-text');
   const turnTimer = $('turn-timer');
   const board = $('board');
   const boardHint = $('board-hint');
-  const dock = $('dock');
   const placeBar = $('place-bar');
+  const dock = $('dock');
   const rack = $('rack');
   const sortRuns = $('sort-runs');
   const sortGroups = $('sort-groups');
@@ -75,45 +94,51 @@ export function createView(handlers) {
     send: $('send'),
   };
 
-  const ROLE_BUTTONS = [
-    ['host', $('role-host')],
-    ['peer', $('role-peer')],
-  ];
   let role = 'host';
   let tab = 'room';
   let settingsOpen = true;
   let rosterOpen = false;
+  let aboutOpen = false;
+  let emojiOpen = false;
+  let langShown = '';
   let toastTimer = null;
 
-  brandName.textContent = t('app.name');
-  panelTitle.textContent = t('panel.title');
-  rosterTitle.textContent = t('roster.title');
-  roomInput.placeholder = t('room.code');
-  connectButton.textContent = t('room.connect');
-  offlineButton.textContent = t('room.offline');
-  startButton.textContent = t('room.start');
-  playersLabel.textContent = t('room.players');
-  nameInput.placeholder = t('player.name');
-  timerInput.placeholder = t('rules.timer');
-  sortRuns.setAttribute('title', t('dock.sortRuns'));
-  sortRuns.setAttribute('aria-label', t('dock.sortRuns'));
-  sortGroups.setAttribute('title', t('dock.sortGroups'));
-  sortGroups.setAttribute('aria-label', t('dock.sortGroups'));
-  buttons.newSet.textContent = t('dock.newSet');
-  buttons.auto.textContent = t('dock.auto');
-  buttons.toRack.textContent = t('dock.toRack');
-  buttons.draw.setAttribute('title', t('dock.draw'));
-  buttons.draw.setAttribute('aria-label', t('dock.draw'));
-  buttons.send.textContent = t('dock.send');
-  curtainOk.textContent = t('game.ready');
-  summaryAgain.textContent = t('summary.again');
-  summaryClose.textContent = t('summary.close');
-  boardHint.textContent = t('board.hint');
-  settingsButton.setAttribute('title', t('hud.settings'));
-  rosterButton.setAttribute('title', t('hud.roster'));
-  for (const [name, button] of TABS) button.textContent = t(`tabs.${name}`);
-  for (const [name, button] of ROLE_BUTTONS) {
-    button.textContent = t(`room.${name}`);
+  function applyLabels() {
+    brandName.textContent = t('app.name');
+    panelTitle.textContent = t('panel.title');
+    rosterTitle.textContent = t('roster.title');
+    roomInput.placeholder = t('room.code');
+    connectButton.textContent = t('room.connect');
+    startButton.textContent = t('room.start');
+    nameInput.placeholder = t('player.name');
+    playerHint.textContent = t('player.hint');
+    langLabel.textContent = t('player.lang');
+    timerLabel.textContent = t('rules.turnTimer');
+    turnSeconds.placeholder = t('rules.turnSeconds');
+    autoLabel.textContent = t('rules.auto');
+    localLabel.textContent = t('rules.local');
+    aboutButton.textContent = t('about.title');
+    aboutTitle.textContent = t('about.title');
+    aboutHandle.textContent = t('about.handle');
+    buttons.newSet.textContent = t('dock.newSet');
+    buttons.auto.textContent = t('dock.auto');
+    buttons.toRack.textContent = t('dock.toRack');
+    buttons.send.textContent = t('dock.send');
+    buttons.draw.setAttribute('title', t('dock.draw'));
+    buttons.draw.setAttribute('aria-label', t('dock.draw'));
+    curtainOk.textContent = t('game.ready');
+    summaryAgain.textContent = t('summary.again');
+    summaryClose.textContent = t('summary.close');
+    boardHint.textContent = t('board.hint');
+    settingsButton.setAttribute('title', t('hud.settings'));
+    rosterButton.setAttribute('title', t('hud.roster'));
+    avatarButton.setAttribute('aria-label', t('player.avatarTitle'));
+    for (const [name, button] of TABS) button.textContent = t(`tabs.${name}`);
+    for (const [name, button] of ROLES) button.textContent = t(`room.${name}`);
+    aboutModal.setAttribute('aria-label', t('common.close'));
+  }
+
+  for (const [name, button] of ROLES) {
     button.addEventListener('click', () => {
       role = name;
       renderRole();
@@ -123,6 +148,12 @@ export function createView(handlers) {
     button.addEventListener('click', () => {
       tab = name;
       renderTabs();
+    });
+  }
+  for (const [name, button] of LANGS) {
+    button.addEventListener('click', () => {
+      handlers.onLanguage(name);
+      langShown = '';
     });
   }
   settingsButton.addEventListener('click', () => {
@@ -144,16 +175,44 @@ export function createView(handlers) {
     renderPanels();
   });
   connectButton.addEventListener('click', () => {
-    const payload = {
-      name: nameInput.value.trim(),
-      room: roomInput.value.trim(),
-      timer: timerInput.value.trim(),
-    };
+    const payload = { name: nameInput.value.trim(), room: roomInput.value.trim() };
     if (role === 'host') handlers.onCreate(payload);
     else handlers.onJoin(payload);
   });
-  offlineButton.addEventListener('click', () => handlers.onOffline({ name: nameInput.value.trim() }));
+  nameInput.addEventListener('change', () => handlers.onName(nameInput.value.trim()));
+  avatarButton.addEventListener('click', () => {
+    emojiOpen = !emojiOpen;
+    emojiPicker.classList.toggle('hidden', !emojiOpen);
+  });
+  for (const emoji of EMOJIS) {
+    const option = document.createElement('button');
+    option.type = 'button';
+    option.className = 'emoji-option';
+    option.textContent = emoji;
+    option.addEventListener('click', () => {
+      emojiOpen = false;
+      emojiPicker.classList.add('hidden');
+      handlers.onAvatar(emoji);
+    });
+    emojiPicker.appendChild(option);
+  }
+  timerOn.addEventListener('change', () => handlers.onTimerToggle(timerOn.checked));
+  turnSeconds.addEventListener('change', () => handlers.onTimerSeconds(turnSeconds.value.trim()));
+  autoHelp.addEventListener('change', () => handlers.onAutoHelp(autoHelp.checked));
+  localGame.addEventListener('change', () => handlers.onLocalGame());
   startButton.addEventListener('click', () => handlers.onStart());
+  aboutButton.addEventListener('click', () => {
+    aboutOpen = true;
+    settingsOpen = false;
+    aboutModal.classList.remove('hidden');
+    renderPanels();
+  });
+  aboutModal.addEventListener('click', (event) => {
+    if (event.target !== aboutModal) return;
+    aboutOpen = false;
+    aboutModal.classList.add('hidden');
+    renderPanels();
+  });
   sortRuns.addEventListener('click', () => handlers.onSortRuns());
   sortGroups.addEventListener('click', () => handlers.onSortGroups());
   buttons.newSet.addEventListener('click', () => handlers.onNewSet());
@@ -166,7 +225,7 @@ export function createView(handlers) {
   summaryClose.addEventListener('click', () => handlers.onCloseSummary());
 
   function renderRole() {
-    for (const [name, button] of ROLE_BUTTONS) button.className = `seg${name === role ? ' active' : ''}`;
+    for (const [name, button] of ROLES) button.className = `seg${name === role ? ' active' : ''}`;
   }
 
   function renderTabs() {
@@ -200,7 +259,7 @@ export function createView(handlers) {
         row.className = `sum-row${index === game.winner ? ' winner' : ''}`;
         const name = document.createElement('span');
         name.className = 'sum-name';
-        name.textContent = player.name;
+        name.textContent = `${player.avatar || '👤'} ${player.name}`;
         const score = document.createElement('span');
         score.textContent = String(game.scores[index]);
         row.appendChild(name);
@@ -212,65 +271,99 @@ export function createView(handlers) {
     summaryClose.classList.toggle('hidden', state.isHost);
   }
 
+  function rosterItem(player, index, snap) {
+    const item = document.createElement('div');
+    const isTurn = Boolean(snap?.started && !snap.ended && snap.turn === index);
+    item.className = `roster-item${isTurn ? ' turn' : ''}`;
+    const avatar = document.createElement('span');
+    avatar.className = 'avatar avatar-sm';
+    avatar.textContent = player.avatar || '👤';
+    const left = document.createElement('div');
+    left.className = 'roster-left';
+    const name = document.createElement('span');
+    name.className = 'roster-name';
+    name.textContent = player.name;
+    const score = document.createElement('span');
+    score.className = 'roster-score';
+    score.textContent = t('roster.pts', { n: snap?.round?.scores?.[index] ?? 0 });
+    left.appendChild(name);
+    left.appendChild(score);
+    const meta = document.createElement('span');
+    meta.className = 'roster-meta';
+    meta.textContent = snap?.started ? t('roster.tiles', { n: player.rackCount }) : '';
+    item.appendChild(avatar);
+    item.appendChild(left);
+    item.appendChild(meta);
+    return item;
+  }
+
   function renderRoster(state) {
     const snap = state.snap;
-    const list = snap?.players ?? [];
-    rosterContent.replaceChildren(
-      ...list.map((player, index) => {
-        const item = document.createElement('div');
-        const isTurn = Boolean(snap?.started && !snap.ended && snap.turn === index);
-        item.className = `roster-item${isTurn ? ' turn' : ''}`;
-        const left = document.createElement('div');
-        left.className = 'roster-left';
-        const name = document.createElement('span');
-        name.className = 'roster-name';
-        name.textContent = player.name;
-        const score = document.createElement('span');
-        score.className = 'roster-score';
-        const points = snap?.round?.scores?.[index] ?? 0;
-        score.textContent = t('roster.points', { n: points });
-        left.appendChild(name);
-        left.appendChild(score);
-        const meta = document.createElement('span');
-        meta.className = 'roster-meta';
-        meta.textContent = snap?.started ? t('roster.tiles', { n: player.rackCount }) : '';
-        item.appendChild(left);
-        item.appendChild(meta);
-        return item;
-      }),
-    );
+    const players = snap?.players ?? [];
+    const order = players
+      .map((_, index) => index)
+      .sort((a, b) => (snap.round.scores[b] ?? 0) - (snap.round.scores[a] ?? 0) || a - b);
+    const nodes = order.map((index) => rosterItem(players[index], index, snap));
+    const history = snap?.round?.history ?? [];
+    if (history.length > 0) {
+      const section = document.createElement('div');
+      section.className = 'roster-section';
+      const summary = document.createElement('div');
+      summary.className = 'roster-summary';
+      const label = document.createElement('span');
+      label.textContent = t('roster.byRounds');
+      summary.appendChild(label);
+      section.appendChild(summary);
+      history.forEach((entry, index) => {
+        const row = document.createElement('div');
+        row.className = 'round-row';
+        const round = document.createElement('span');
+        round.className = 'round-label';
+        round.textContent = t('roster.round', { n: index + 1 });
+        const scores = document.createElement('span');
+        scores.className = 'round-scores';
+        players.forEach((player, playerIndex) => {
+          const cell = document.createElement('span');
+          cell.className = 'round-score';
+          cell.textContent = `${player.avatar || '👤'} ${entry.scores[playerIndex]}`;
+          scores.appendChild(cell);
+        });
+        row.appendChild(round);
+        row.appendChild(scores);
+        section.appendChild(row);
+      });
+      nodes.push(section);
+    }
+    rosterContent.replaceChildren(...nodes);
   }
 
   function render(state) {
+    if (langShown !== getLang()) {
+      langShown = getLang();
+      applyLabels();
+    }
     const snap = state.snap;
     const inGame = Boolean(snap?.started);
     const yourTurn = Boolean(inGame && !snap.ended && snap.turn === snap.you && !state.curtain);
 
-    if (inGame) {
-      settingsOpen = false;
-    }
+    if (inGame) settingsOpen = false;
 
-    const playerCount = snap?.players?.length ?? 0;
+    for (const [name, button] of LANGS) button.className = `seg${name === state.lang ? ' active' : ''}`;
     lobbyStatus.textContent = t(state.statusKey, { room: state.room });
     connDot.className = `status-dot${state.connKind && state.connKind !== 'idle' ? ` ${state.connKind}` : ''}`;
-    players.replaceChildren(
-      ...(snap?.players ?? []).map((player) => {
-        const item = document.createElement('li');
-        item.textContent = player.name;
-        return item;
-      }),
-    );
-    if (playerCount === 0) {
-      const item = document.createElement('li');
-      item.textContent = t('room.empty');
-      players.appendChild(item);
-    }
     startButton.classList.toggle('hidden', !state.isHost);
-    startButton.disabled = !(state.isHost && playerCount >= 2 && !snap?.started);
+    startButton.disabled = !(state.isHost && (snap?.players?.length ?? 0) >= 2 && !snap?.started);
     roomInput.value = state.room;
-    timerInput.value = state.timer;
     if (document.activeElement !== nameInput) nameInput.value = state.name;
+    avatarButton.textContent = state.avatar || '👶';
+    timerOn.checked = state.rules.timerOn;
+    turnSeconds.classList.toggle('hidden', !state.rules.timerOn);
+    if (document.activeElement !== turnSeconds) turnSeconds.value = state.rules.timerSeconds;
+    autoHelp.checked = state.rules.autoHelp;
+    localGame.checked = state.local;
 
+    emojiPicker.classList.toggle('hidden', !emojiOpen);
+    aboutModal.classList.toggle('hidden', !aboutOpen);
     renderRole();
     renderTabs();
     renderPanels();
@@ -279,13 +372,14 @@ export function createView(handlers) {
 
     turnPill.classList.toggle('hidden', !inGame || snap.ended);
     if (inGame && !snap.ended) {
-      turnText.textContent = yourTurn ? t('turn.mine') : t('turn.other', { name: snap.players[snap.turn].name });
+      const onTurn = snap.players[snap.turn];
+      turnAvatar.textContent = onTurn.avatar || '👤';
+      turnText.textContent = yourTurn ? t('turn.mine') : t('turn.other', { name: onTurn.name });
       turnPill.classList.toggle('my-turn', yourTurn);
       turnTimer.textContent = clockText(snap);
       turnTimer.classList.toggle('low', Number.parseInt(clockText(snap), 10) <= 5);
     }
 
-    poolCount.textContent = inGame ? String(snap.poolCount) : '0';
     meldState.textContent = inGame ? (snap.players[snap.you].hasMeld ? t('dock.open') : t('dock.need30')) : '';
 
     boardHint.classList.toggle('hidden', inGame);
@@ -305,12 +399,11 @@ export function createView(handlers) {
 
     dock.classList.toggle('hidden', !inGame);
     placeBar.classList.toggle('hidden', !inGame);
-    rack.replaceChildren(
-      ...(inGame ? state.working.rack : []).map((tile) => tileElement(tile, state.selection.has(tile.id), handlers.onTile)),
-    );
-
-    sortRuns.classList.toggle('active', state.sort === 'runs');
-    sortGroups.classList.toggle('active', state.sort === 'groups');
+    buttons.auto.classList.toggle('hidden', !state.rules.autoHelp);
+    $('pool-count').textContent = inGame ? String(snap.poolCount) : '0';
+    rack.replaceChildren(...(inGame ? state.working.rack : []).map((tile) => tileElement(tile, state.selection.has(tile.id), handlers.onTile)));
+    sortRuns.className = `icon-btn${state.sort === 'runs' ? ' active' : ''}`;
+    sortGroups.className = `icon-btn${state.sort === 'groups' ? ' active' : ''}`;
 
     const hasSelection = state.selection.size > 0;
     const rackSelected = state.working.rack.some((tile) => state.selection.has(tile.id));
