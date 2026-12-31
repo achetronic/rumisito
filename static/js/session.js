@@ -236,7 +236,7 @@ export class RoomSession {
 
   startGame() {
     if (this.offline) {
-      if (this.engine.started || this.engine.players.length < 1) return false;
+      if (this.engine.started || this.engine.players.length < 2) return false;
       this.engine.startGame();
       this.emitLocal();
       return true;

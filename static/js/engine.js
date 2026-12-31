@@ -199,7 +199,7 @@ export class RoomEngine {
   }
 
   startGame(rng = Math.random) {
-    if (this.players.length < 1) return false;
+    if (this.players.length < 2) return false;
     const deck = makeDeck(rng);
     this.tiles = new Map(deck.map((tile) => [tile.id, tile]));
     this.table = [];

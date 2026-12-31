@@ -49,7 +49,6 @@ export function createView(handlers) {
     ['local', $('mode-local')],
   ];
   const PLAYERS = [
-    [1, $('players-1')],
     [2, $('players-2')],
     [3, $('players-3')],
     [4, $('players-4')],

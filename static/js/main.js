@@ -199,6 +199,7 @@ const handlers = {
     view.render(state);
   },
   onLocalPlayers(count) {
+    if (count < 2 || count > 4) return;
     state.localPlayers = count;
     if (state.mode === 'local') {
       const names = Array.from({ length: count }, (_, i) => t('player.localN', { n: i + 1 }));

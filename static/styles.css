@@ -70,6 +70,7 @@ html, body {
 .tabs { grid-template-columns: repeat(3, 1fr); }
 .segmented { grid-template-columns: 1fr 1fr; }
 .segmented.compact4 { grid-template-columns: repeat(4, 1fr); }
+.segmented.compact3 { grid-template-columns: repeat(3, 1fr); }
 .tab, .seg {
   padding: 8px 4px; border: 0; border-radius: 8px; background: transparent; color: var(--muted);
   font: inherit; font-size: var(--fs-sm); font-weight: 600; cursor: pointer;

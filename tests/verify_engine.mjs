@@ -177,8 +177,7 @@ assert.equal(tileValue(joker()), 30, 'a joker left on the rack scores 30');
 {
   const engine = new RoomEngine();
   engine.addPlayer('a', 'A');
-  assert.equal(engine.startGame(), true, 'a solo local game can start');
-  assert.equal(engine.players[0].rack.length, 14, 'the solo player gets 14 tiles');
+  assert.equal(engine.startGame(), false, 'a solo table cannot start');
 }
 
 // The first meld only counts the new sets, never the tiles already on the table.

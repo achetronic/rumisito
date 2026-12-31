@@ -115,7 +115,6 @@ const ids = [
   'local-note',
   'local-players-label',
   'players-seg',
-  'players-1',
   'players-2',
   'players-3',
   'players-4',
