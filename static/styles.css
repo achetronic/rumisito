@@ -132,7 +132,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
 /* Turn pill: floats above the dock, same place and look as Dominosito */
 .turn-pill {
-  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%);
+  position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 24;
   display: inline-flex; align-items: center; gap: 10px; max-width: calc(100vw - 20px);
   padding: 10px 20px 10px 16px; border-radius: 14px;
   background: rgba(10, 19, 15, 0.92); backdrop-filter: blur(10px);
@@ -179,7 +179,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
 
 /* Floating place bar and dock, as in Dominosito */
 .place-bar {
-  position: fixed; top: 86px; left: 50%; transform: translateX(-50%); z-index: 23;
+  position: absolute; bottom: calc(100% + 10px); left: 50%; transform: translateX(-50%); z-index: 23;
   display: flex; align-items: center; gap: 6px;
   max-width: calc(100vw - 20px);
   padding: 7px 10px; border-radius: 999px;
@@ -389,7 +389,7 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   #rack .tile .face { font-size: 27px; }
   .boneyard { width: 50px; height: 58px; }
   .send-btn { height: 58px; padding: 0 16px; }
-  .place-bar { top: 76px; gap: 5px; padding: 6px 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
+  .place-bar { gap: 5px; padding: 6px 8px; max-width: calc(100vw - 16px); overflow-x: auto; }
   .bar-btn { padding: 8px 12px; min-height: 36px; }
   #board { padding: 118px 10px 220px; gap: 18px 14px; }
   .set { padding: 9px 9px 46px; }

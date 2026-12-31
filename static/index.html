@@ -111,23 +111,24 @@
     <div id="roster-content" class="roster-content"></div>
   </aside>
 
+  <div id="turn-pill" class="turn-pill hidden" aria-live="polite">
+    <span class="turn-avatar" id="turn-avatar">●</span>
+    <span class="turn-text" id="turn-text"></span>
+    <span class="turn-timer" id="turn-timer"></span>
+  </div>
+
   <section id="board" aria-label="Table">
     <p id="board-hint" class="hint">Create a room or join one to play.</p>
   </section>
 
-  <div id="place-bar" class="place-bar hidden" role="toolbar">
-    <button id="new-set" type="button" class="bar-btn">＋ New set</button>
-    <button id="to-rack" type="button" class="bar-btn">↩ Back to rack</button>
-    <button id="auto" type="button" class="bar-btn hidden">Auto</button>
-    <button id="undo" type="button" class="bar-btn" aria-label="Undo">↺</button>
-    <button id="cancel" type="button" class="bar-btn" aria-label="Cancel play">✕</button>
-  </div>
 
   <footer id="dock" class="hidden" aria-label="Your rack">
-    <div id="turn-pill" class="turn-pill hidden" aria-live="polite">
-      <span class="turn-avatar" id="turn-avatar">●</span>
-      <span class="turn-text" id="turn-text"></span>
-      <span class="turn-timer" id="turn-timer"></span>
+    <div id="place-bar" class="place-bar hidden" role="toolbar">
+      <button id="new-set" type="button" class="bar-btn">＋ New set</button>
+      <button id="to-rack" type="button" class="bar-btn">↩ Back to rack</button>
+      <button id="auto" type="button" class="bar-btn hidden">Auto</button>
+      <button id="undo" type="button" class="bar-btn" aria-label="Undo">↺</button>
+      <button id="cancel" type="button" class="bar-btn" aria-label="Cancel play">✕</button>
     </div>
     <div class="dock-actions">
       <button id="draw" type="button" class="boneyard" aria-label="Draw from the pool">
