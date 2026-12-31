@@ -92,12 +92,12 @@ button {
   border-radius: 10px; padding: 10px 12px; min-width: 0;
   cursor: pointer; font-weight: 600; white-space: nowrap;
 }
-button:hover { background: rgba(255, 255, 255, 0.14); }
+button:not(.tile):hover { background: rgba(255, 255, 255, 0.14); }
 button:disabled { opacity: 0.45; cursor: not-allowed; }
 button.primary { background: var(--gold); color: var(--ink); font-weight: 700; }
 button.primary:hover { background: #f6c35e; }
 button.ghost { background: transparent; }
-button.ghost:hover { background: rgba(255, 255, 255, 0.08); }
+button.ghost:not(.tile):hover { background: rgba(255, 255, 255, 0.08); }
 button.full { width: 100%; }
 button.icon-btn { width: 34px; height: 34px; padding: 0; font-size: 16px; display: grid; place-items: center; }
 button.icon-close {
@@ -213,14 +213,30 @@ button.icon-close:hover { background: rgba(255, 255, 255, 0.12); color: #fff; }
   touch-action: pan-x; overscroll-behavior-x: contain;
   scrollbar-width: thin; scrollbar-color: #16241d transparent;
 }
-.rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; padding-bottom: 6px; }
+.rack-tools { display: flex; flex-direction: column; gap: 6px; flex-shrink: 0; padding-bottom: 6px; order: -1; }
+.icon-rainbow {
+  display: block; width: 22px; height: 22px; border-radius: 50%;
+  background: conic-gradient(#2a7de0 0 25%, #ffa22b 0 50%, #e8483a 0 75%, #4a4a50 0);
+  filter: blur(1px) saturate(1.45) brightness(1.15);
+}
+.icon-number {
+  display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16); color: var(--ivory);
+  font: 700 13px/1 Arial, Helvetica, sans-serif; letter-spacing: -0.4px;
+}
 .rack-tools .icon-btn { width: 34px; height: 34px; font-size: 15px; }
 .rack-tools .icon-btn.active { background: rgba(242, 184, 75, 0.22); color: var(--gold); }
 #rack .tile { width: 50px; height: 72px; flex: 0 0 auto; }
 #rack .tile .face { font-size: 31px; }
 #rack .tile.selected { transform: translateY(-14px); }
 #rack .tile { touch-action: none; }
-#rack .tile.dragging { transition: none; opacity: 0.9; z-index: 5; cursor: grabbing; }
+#rack .tile.dragging { transition: none; opacity: 0; }
+.tile.drag-ghost {
+  position: fixed; z-index: 45; pointer-events: none; margin: 0;
+  transform: scale(1.07);
+  transition: none;
+  box-shadow: 0 10px 0 #9b9482, 0 18px 28px rgba(0, 0, 0, 0.55);
+}
 .send-btn { height: 64px; padding: 0 22px; border-radius: 14px; font-size: var(--fs-lg); flex-shrink: 0; }
 
 /* Toast */

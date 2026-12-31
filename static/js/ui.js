@@ -347,35 +347,58 @@ export function createView(handlers) {
     if (typeof node.getBoundingClientRect !== 'function') return;
     node.addEventListener('pointerdown', (event) => {
       if (event.button !== undefined && event.button !== 0) return;
-      const startX = event.clientX;
-      const centers = Array.from(rack.children).map((child) => {
-        const rect = child.getBoundingClientRect();
-        return rect.left + rect.width / 2;
-      });
+      const rect = node.getBoundingClientRect();
+      const offsetX = event.clientX - rect.left;
+      const offsetY = event.clientY - rect.top;
       let dragged = false;
-      let target = index;
+      const ghost = node.cloneNode(true);
+      ghost.classList.add('drag-ghost');
+      ghost.style.width = `${rect.width}px`;
+      ghost.style.height = `${rect.height}px`;
+
+      const place = (clientX, clientY) => {
+        ghost.style.left = `${clientX - offsetX}px`;
+        ghost.style.top = `${clientY - offsetY}px`;
+      };
+
       try {
         node.setPointerCapture?.(event.pointerId);
       } catch (_) {
         // Synthetic pointers have no capture target; dragging still works.
       }
+
       const onMove = (moveEvent) => {
-        const dx = moveEvent.clientX - startX;
-        if (!dragged && Math.abs(dx) < 6) return;
-        dragged = true;
-        node.wasDragged = true;
-        node.classList.add('dragging');
-        node.style.transform = `translateX(${dx}px)`;
-        target = slotForX(centers, moveEvent.clientX);
+        const dx = moveEvent.clientX - event.clientX;
+        const dy = moveEvent.clientY - event.clientY;
+        if (!dragged && Math.hypot(dx, dy) < 6) return;
+        if (!dragged) {
+          dragged = true;
+          node.wasDragged = true;
+          node.classList.add('dragging');
+          document.body.appendChild(ghost);
+        }
+        place(moveEvent.clientX, moveEvent.clientY);
+        const others = Array.from(rack.children).filter((child) => child !== node);
+        const centers = others.map((child) => {
+          const box = child.getBoundingClientRect();
+          return box.left + box.width / 2;
+        });
+        const slot = slotForX(centers, moveEvent.clientX);
+        const reference = others[slot] ?? null;
+        if (node.nextSibling !== reference) rack.insertBefore(node, reference);
       };
+
       const onUp = () => {
         node.removeEventListener('pointermove', onMove);
         node.removeEventListener('pointerup', onUp);
         node.removeEventListener('pointercancel', onUp);
+        ghost.remove?.();
         node.classList.remove('dragging');
-        node.style.transform = '';
-        if (dragged && target !== index) handlers.onReorder(index, target);
+        if (!dragged) return;
+        const finalIndex = Array.from(rack.children).indexOf(node);
+        if (finalIndex !== index) handlers.onReorder(index, finalIndex);
       };
+
       node.addEventListener('pointermove', onMove);
       node.addEventListener('pointerup', onUp);
       node.addEventListener('pointercancel', onUp);
