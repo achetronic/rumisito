@@ -163,6 +163,8 @@ const ids = [
   'curtain-name',
   'curtain-ok',
   'toast',
+  'toast-text',
+  'toast-close',
   'summary',
   'summary-title',
   'summary-scores',
@@ -320,7 +322,7 @@ el('rack').children[1].click();
 el('new-set').click();
 assert.equal(el('send').disabled, false, 'Play is enabled after building the sets without reselecting');
 el('send').click();
-assert.match(el('toast').textContent, /valid|30/i, 'the host rejects an invalid meld');
+assert.match(el('toast-text').textContent, /valid|30/i, 'the host rejects an invalid meld');
 assert.equal(el('toast').classList.contains('hidden'), false, 'the rejection shows as a toast');
 assert.equal(el('board-canvas').children.length, 1, 'the rejected set stays on the working table');
 
