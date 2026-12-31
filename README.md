@@ -1,3 +1,5 @@
+<img src="static/img/logo.png" alt="Rumisito" width="180" />
+
 # Rumisito
 
 Tile rummy P2P for 2-4 players. No ads, no sign-up, nothing else.
